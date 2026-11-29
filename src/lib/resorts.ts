@@ -96,7 +96,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     allowedRatios: ["1:1", "2:1"],
     badgeFee: "none",
     hours: {
-      openHour: 9,
+      openHour: 8.5,
       closeHour: 23,
       source: "https://www.yongpyong.co.kr/mobile/kor/skiNboard/charge/lift.do",
       confirmed: true,
