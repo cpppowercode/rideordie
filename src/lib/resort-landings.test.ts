@@ -28,11 +28,11 @@ assert.equal(resortLandingBySlug("missing"), undefined);
 assert.equal(resortLandingBySlug("alpensia"), undefined);
 assert.equal(resortLandingBySlug("muju"), undefined);
 assert.equal(PRICE_TABLE.sale["1:1"][2], 140_000);
-assert.equal(SALE_PRICE_LABEL, "얼리버드 특가");
+assert.equal(SALE_PRICE_LABEL, "오픈 기념 할인");
 assert.ok(SALE_PRICE_COPY.includes("1:1 2시간 14만원"));
-assert.ok(SALE_PRICE_COPY.includes("얼리버드"));
+assert.ok(SALE_PRICE_COPY.includes("오픈 기념 할인"));
 assert.equal(SALE_PRICE_COPY.includes("정가"), false);
-assert.equal(SALE_PRICE_COPY.includes("오픈 기념"), false);
+assert.equal(SALE_PRICE_COPY.includes("얼리버드"), false);
 
 const landingBlob = JSON.stringify(RESORT_LANDINGS);
 assert.equal(landingBlob.includes("알펜시아"), false);

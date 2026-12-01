@@ -9,13 +9,13 @@ export const PRICE_TABLE = {
   list: LIST_TABLE,
 } as const;
 
-/** 정적 문구의 구 가격 표기를 현재 세일/얼리버드 문구로 바꾼다. */
+/** 정적 문구의 구 가격 표기를 현재 세일/오픈 기념 할인 문구로 바꾼다. */
 export function priceCopy(text: string): string {
   return text
     .split("1:1 2시간 15만원부터")
     .join(headlineCopy())
     .split("정가 15만원")
-    .join("얼리버드 특가");
+    .join("오픈 기념 할인");
 }
 
 export type ResortLandingSlug = ResortSlug;
@@ -66,9 +66,9 @@ export const FAMILY_GUIDE_POSTS: Record<ResortLandingSlug, FamilyGuidePost[]> = 
 
 export const TERMS_REFUND_HREF = "/service-policy#article-9";
 
-export const SALE_PRICE_LABEL = "얼리버드 특가";
+export const SALE_PRICE_LABEL = "오픈 기념 할인";
 export const SALE_PRICE_COPY =
-  `얼리버드 특가 ${headlineCopy()}부터. 모든 고객에게 표시된 가격이 적용됩니다.`;
+  `오픈 기념 할인 ${headlineCopy()}부터. 모든 고객에게 표시된 가격이 적용됩니다.`;
 
 const RESORTS_WHERE_COPY = teachingResortsCopy();
 
@@ -98,7 +98,7 @@ export const SITE_FAQ: ResortFaq[] = [
   },
   {
     q: "강습비는 얼마인가요?",
-    a: `${headlineCopy()}입니다. 1:1·2:1·3:1 구성이 있습니다. ${earlyBirdFromCopy()}.`,
+    a: `${headlineCopy()}입니다. 1:1·2:1·3:1 구성이 있습니다.`,
   },
   {
     q: "강사는 공인 자격인가요?",

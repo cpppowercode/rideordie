@@ -14,7 +14,7 @@ import {
 } from "@/lib/site";
 
 const SITE_TITLE = `라이드올다이 | ${TEACHING_RESORTS_COPY} 스키·보드 강습`;
-const SITE_DESCRIPTION = `${TEACHING_RESORTS_COPY} 어린이 스키·보드 강습. 얼리버드 14만원부터. 카카오톡 상담과 온라인 예약.`;
+const SITE_DESCRIPTION = `${TEACHING_RESORTS_COPY} 어린이 스키·보드 강습. 오픈 기념 할인 14만원부터. 카카오톡 상담과 온라인 예약.`;
 
 const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
