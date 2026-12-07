@@ -24,13 +24,22 @@ export default function LpPage() {
     <div className="mx-auto w-full max-w-xl pb-28" data-testid="lp-page">
       <section>
         <div className="relative h-[46svh] min-h-[280px] w-full overflow-hidden bg-snow">
+          {/* 홈 히어로와 같은 파일. 모바일 첫 화면은 heroMobile, md 이상은 hero. */}
           <Image
-            src={LESSON_PHOTOS.lesson}
-            alt="헬멧을 쓰고 강습을 받는 아이"
+            src={LESSON_PHOTOS.hero}
+            alt="민트 재킷 보더가 슬로프를 카빙하는 강습 장면"
+            fill
+            priority
+            sizes="(min-width: 768px) 100vw, 576px"
+            className="hidden object-cover object-center md:block"
+          />
+          <Image
+            src={LESSON_PHOTOS.heroMobile}
+            alt="민트 재킷 보더가 슬로프를 카빙하는 강습 장면"
             fill
             priority
             sizes="(min-width: 576px) 576px, 100vw"
-            className="object-cover"
+            className="object-cover object-[center_42%] md:hidden"
           />
         </div>
         <div className="px-5 pt-6">
