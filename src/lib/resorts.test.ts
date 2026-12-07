@@ -34,6 +34,8 @@ assert.equal(badgeFeeKind("하이원리조트"), "none");
 assert.equal(badgeFeeKind("용평리조트"), "none");
 assert.equal(resortHasBadgeFee("웰리힐리파크"), true);
 assert.ok(badgeFeeNotice("웰리힐리파크")?.includes("40,000"));
+assert.ok(badgeFeeNotice("웰리힐리파크")?.includes("80,000"));
+assert.ok(!badgeFeeNotice("웰리힐리파크")?.includes("2·3·4시간 동일"));
 assert.ok(!badgeFeeNotice("웰리힐리파크")?.includes("확정 전"));
 
 assert.deepEqual(resortAllowedRatios("용평리조트"), ["1:1", "2:1"]);

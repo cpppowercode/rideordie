@@ -10,7 +10,7 @@
  *
  * - 비발디파크: 인원 × 시간 × 12,500원
  * - 지산포레스트: 2시간 35,000 / 4시간 50,000 / 6시간 85,000 (1인), 홀수는 다음 짝수
- * - 웰리힐리파크: 1인 40,000원 (2·3·4시간 동일, 사장님 확정 2026-11-23)
+ * - 웰리힐리파크: 인당 2시간 40,000원, 3시간은 4시간과 같은 80,000원 (사장님 확정 2026-12-07)
  * - 그 외(하이원, 용평): 0원
  */
 export const ADMIN_SOURCE = {
@@ -23,8 +23,10 @@ import { badgeFeeKind, type BadgeFeeKind } from "@/lib/resorts";
 import { assertResortRatio, lessonPrice, PriceError, UNSET_SETTINGS, type SeasonSettings } from "@/lib/pricing";
 
 const VIVALDI_PER_PERSON_HOUR = 12500;
-/** 웰리힐리 패찰비: 1인 40,000원 (2·3·4시간 동일). */
-const WELLI_PER_PERSON = 40000;
+/** 웰리힐리 패찰비: 인당 2시간 40,000원, 3·4시간 80,000원 (사장님 확정 2026-12-07). */
+function welliPerPerson(hours: number): number {
+  return hours <= 2 ? 40000 : 80000;
+}
 
 function jisanTierPerPerson(hours: number): number {
   const even = hours % 2 === 0 ? hours : hours + 1;
@@ -59,7 +61,7 @@ export function computeBadgeFee(skiResort: string, participants: number, duratio
   } else if (kind === "jisan") {
     fee = participants * jisanTierPerPerson(durationHours);
   } else if (kind === "welli") {
-    fee = participants * WELLI_PER_PERSON;
+    fee = participants * welliPerPerson(durationHours);
   }
   if (!Number.isFinite(fee) || fee <= 0) throw new BadgeFeeError("패찰비를 계산할 수 없습니다.");
   return fee;

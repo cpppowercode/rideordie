@@ -36,20 +36,23 @@ test("alpensia and muju pages are gone", async ({ page }, testInfo) => {
   expect(muju?.status()).toBeGreaterThanOrEqual(400);
 });
 
-test("welli badge fee 40000 for 2/3/4h on landing and book", async ({ page }, testInfo) => {
+test("welli badge fee 2h 40000 / 3·4h 80000 on landing and book", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "desktop only");
   await page.goto("/resorts/welli-hilli", { waitUntil: "networkidle" });
   await expect(page.getByTestId("resort-badge-fee")).toBeVisible();
   await expect(page.getByTestId("resort-badge-fee")).toContainText("40,000");
-  await expect(page.getByTestId("resort-badge-fee")).toContainText("2·3·4시간");
+  await expect(page.getByTestId("resort-badge-fee")).toContainText("80,000");
   await shot(page, "resort_welli_badge_fee_confirmed");
 
   await page.goto("/book?resort=welli-hilli", { waitUntil: "networkidle" });
   await expect(page.getByTestId("badge-fee-notice")).toBeVisible();
   await expect(page.getByTestId("badge-fee-notice")).toContainText("40,000");
+  await expect(page.getByTestId("badge-fee-notice")).toContainText("80,000");
+  await page.getByTestId("duration-2").click();
+  await expect(page.getByText("40,000원")).toBeVisible();
   await page.getByTestId("duration-3").click();
-  // 합계에 패찰비 4만 반영(강습비 14만+패찰 4만=18만 for 1:1 2h; 3h=21만+4만)
-  await expect(page.getByText("40,000원").or(page.getByText("패찰비"))).toBeVisible();
+  // 1:1 3시간 강습비 21만 + 패찰 8만
+  await expect(page.getByText("80,000원")).toBeVisible();
   await shot(page, "book_welli_badge_fee_3h");
 });
 
