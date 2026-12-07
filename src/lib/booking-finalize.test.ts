@@ -43,4 +43,8 @@ assert.equal(welli.total, 180_000);
 const welliToken = createBookingIntent(`WEB_WELLI_${Date.now()}`, welli.total, welliInput);
 assert.equal(readBookingIntent(welliToken)?.amount, 180_000);
 
+const welli3 = payBreakdown({ ...welliInput, durationHours: 3 }, DEFAULT_SETTINGS);
+assert.equal(welli3.badgeFee, 80_000);
+assert.equal(welli3.total, 290_000);
+
 console.log("booking-finalize.test.ts: ok (intent+amount isolated, no admin write)");
