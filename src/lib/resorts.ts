@@ -41,7 +41,7 @@ export type ResortDefinition = {
   badgeFee: BadgeFeeKind;
   hours: ResortHoursDef;
   grooming: GroomingWindowDef[];
-  image: string;
+  image?: string;
 };
 
 export const DEFAULT_RESORT_HOURS: ResortHoursDef = {
@@ -86,7 +86,6 @@ export const RESORTS: readonly ResortDefinition[] = [
         confirmed: true,
       },
     ],
-    image: LESSON_PHOTOS.lesson,
   },
   {
     value: "용평리조트",
