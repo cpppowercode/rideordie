@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef } from "react";
 import {
   LP_BUTTON_LABEL,
   captureLpAttribution,
+  isLpMobile,
   lpChannelProfile,
+  trackLpButtonContact,
   trackLpChatCreated,
 } from "@/lib/lp";
 import { getChannelTalkPluginKey } from "@/lib/channeltalk";
@@ -29,6 +31,21 @@ function sessionStore(): Storage | null {
   } catch {
     return null;
   }
+}
+
+function detectMobile(): boolean {
+  let coarse = false;
+  try {
+    coarse = window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    coarse = false;
+  }
+  return isLpMobile({
+    width: window.innerWidth,
+    coarsePointer: coarse,
+    maxTouchPoints: navigator.maxTouchPoints || 0,
+    userAgent: navigator.userAgent || "",
+  });
 }
 
 /** 채널톡 공식 스니펫. 스크립트와 대기열을 한 번만 만든다. */
@@ -56,8 +73,11 @@ function ensureChannelIO(): ChannelIOFn {
 }
 
 /**
- * 광고 랜딩: 접속하면 같은 페이지 안 채널톡 창을 바로 열고(새 창·이동 없음),
- * 아래 고정 버튼은 닫은 뒤에도 다시 열 수 있게 한다.
+ * 광고 랜딩 채널톡.
+ * - PC: 접속하면 같은 페이지 안 상담창을 바로 연다(기존 동작).
+ * - 모바일(좁은 화면·터치·인스타/페북 인앱): boot만 하고 자동으로 열지 않는다.
+ *   하단 고정 버튼을 누를 때만 연다.
+ * 기본 런처 버튼은 숨기고, 새 창·다른 도메인 이동은 없다.
  */
 export function LpChannel() {
   const bootedRef = useRef(false);
@@ -65,6 +85,7 @@ export function LpChannel() {
   const shownRef = useRef(false);
   const triesRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
+  const mobileRef = useRef(false);
   const profileRef = useRef<Record<string, string>>({});
 
   const boot = useCallback(() => {
@@ -108,8 +129,21 @@ export function LpChannel() {
     }, 1000);
   }, [boot]);
 
+  /** 버튼(또는 PC 자동 열기) 뒤, 상담창이 뜰 때까지 몇 번 다시 시도한다. */
+  const startRetry = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    const tick = () => {
+      if (shownRef.current || triesRef.current >= MAX_TRIES) return;
+      triesRef.current += 1;
+      openMessenger();
+      timerRef.current = window.setTimeout(tick, TRY_EVERY_MS);
+    };
+    timerRef.current = window.setTimeout(tick, 600);
+  }, [openMessenger]);
+
   useEffect(() => {
     if (!PLUGIN_KEY) return;
+    mobileRef.current = detectMobile();
     const attribution = captureLpAttribution(
       window.location.search,
       window.location.href,
@@ -124,23 +158,19 @@ export function LpChannel() {
     ch("onHideMessenger", () => {
       shownRef.current = false;
     });
-    // 손님이 실제로 대화를 만들었을 때만 Contact·Lead(세션당 한 번).
+    // 첫 대화가 만들어졌을 때: PC는 Contact·Lead, 모바일은 Lead만(세션당 한 번).
     ch("onChatCreated", () => {
-      trackLpChatCreated((window as LpWindow).fbq, sessionStore());
+      trackLpChatCreated((window as LpWindow).fbq, sessionStore(), {
+        mobile: mobileRef.current,
+      });
     });
     ch("onBoot", () => {
       bootedRef.current = true;
     });
     boot();
 
-    // 늦게 뜨는 환경을 위해 열릴 때까지 몇 번 다시 시도한다.
-    const tick = () => {
-      if (shownRef.current || triesRef.current >= MAX_TRIES) return;
-      triesRef.current += 1;
-      openMessenger();
-      timerRef.current = window.setTimeout(tick, TRY_EVERY_MS);
-    };
-    timerRef.current = window.setTimeout(tick, 600);
+    // PC만 자동으로 연다. 모바일은 본문(오픈 특가·강점)이 보이도록 버튼을 누를 때까지 기다린다.
+    if (!mobileRef.current) startRetry();
 
     return () => {
       window.clearTimeout(timerRef.current);
@@ -148,7 +178,7 @@ export function LpChannel() {
       bootedRef.current = false;
       bootingRef.current = false;
     };
-  }, [boot, openMessenger]);
+  }, [boot, startRetry]);
 
   return (
     <div
@@ -159,8 +189,14 @@ export function LpChannel() {
       <button
         type="button"
         onClick={() => {
+          // 누른 순간의 기기로 판단한다(로드 뒤 화면 크기가 바뀌었을 수 있음).
+          mobileRef.current = detectMobile();
+          if (mobileRef.current) {
+            trackLpButtonContact((window as LpWindow).fbq, sessionStore());
+          }
           triesRef.current = 0;
           openMessenger();
+          startRetry();
         }}
         className="btn-primary h-14 w-full text-[17px]"
         data-testid="lp-open"

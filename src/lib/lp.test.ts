@@ -6,7 +6,9 @@ import {
   LP_REVIEWS,
   captureLpAttribution,
   lpChannelProfile,
+  isLpMobile,
   lpPriceRows,
+  trackLpButtonContact,
   trackLpChatCreated,
 } from "./lp";
 
@@ -50,3 +52,34 @@ assert.deepEqual(trackLpChatCreated(fbq, st), []);
 assert.deepEqual(calls, [["track", "Contact"], ["track", "Lead"]]);
 
 console.log("lp.test.ts: ok");
+
+// 모바일 판별
+const IG = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 330.0.0.30.109";
+const DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+assert.equal(isLpMobile({ width: 390, coarsePointer: true, maxTouchPoints: 5, userAgent: IG }), true);
+assert.equal(isLpMobile({ width: 1440, coarsePointer: false, maxTouchPoints: 0, userAgent: DESKTOP }), false);
+assert.equal(isLpMobile({ width: 768, coarsePointer: false, maxTouchPoints: 0, userAgent: DESKTOP }), true);
+assert.equal(isLpMobile({ width: 1024, coarsePointer: false, maxTouchPoints: 0, userAgent: IG }), true);
+assert.equal(isLpMobile({ width: 1024, coarsePointer: true, maxTouchPoints: 0, userAgent: DESKTOP }), true);
+
+// 모바일: 버튼 → Contact, 대화 생성 → Lead만. 각각 세션당 한 번.
+const mCalls: unknown[][] = [];
+const mfbq = (...args: unknown[]) => void mCalls.push(args);
+const ms = mem();
+assert.deepEqual(trackLpButtonContact(mfbq, ms), ["Contact"]);
+assert.deepEqual(trackLpButtonContact(mfbq, ms), []);
+assert.deepEqual(trackLpChatCreated(mfbq, ms, { mobile: true }), ["Lead"]);
+assert.deepEqual(trackLpChatCreated(mfbq, ms, { mobile: true }), []);
+assert.deepEqual(mCalls, [["track", "Contact"], ["track", "Lead"]]);
+
+// 모바일에서 버튼 없이 대화가 생겨도 Contact는 보내지 않는다.
+const m2: unknown[][] = [];
+assert.deepEqual(trackLpChatCreated((...a: unknown[]) => void m2.push(a), mem(), { mobile: true }), ["Lead"]);
+
+// PC: 기존대로 대화 생성 때 Contact·Lead.
+const pCalls: unknown[][] = [];
+const ps = mem();
+assert.deepEqual(trackLpChatCreated((...a: unknown[]) => void pCalls.push(a), ps), ["Contact", "Lead"]);
+assert.deepEqual(pCalls, [["track", "Contact"], ["track", "Lead"]]);
+
+console.log("lp.test.ts: mobile/pixel ok");
