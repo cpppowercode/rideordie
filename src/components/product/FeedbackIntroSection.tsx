@@ -2,7 +2,6 @@ import Image from "next/image";
 import { LESSON_PHOTOS } from "@/lib/site";
 
 const EXAMPLE_PHOTOS = [
-  { src: LESSON_PHOTOS.lesson, alt: "강습 사진 예시 1" },
   { src: LESSON_PHOTOS.carve, alt: "강습 사진 예시 2" },
   { src: LESSON_PHOTOS.jump, alt: "강습 사진 예시 3" },
   { src: LESSON_PHOTOS.lift, alt: "강습 사진 예시 4" },
@@ -46,7 +45,7 @@ export function FeedbackIntroSection() {
           </div>
           <div className="mt-4 min-w-0">
             <h4 className="text-[14px] font-bold">사진</h4>
-            <ul className="mt-2.5 grid grid-cols-4 gap-2">
+            <ul className="mt-2.5 grid grid-cols-3 gap-2">
               {EXAMPLE_PHOTOS.map((photo) => (
                 <li key={photo.src} className="min-w-0">
                   <div className="relative aspect-square overflow-hidden rounded-xl bg-snow">

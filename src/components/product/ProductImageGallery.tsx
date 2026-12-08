@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils';
 import { PRODUCT_DATA } from '@/lib/mockData';
 
 export function ProductImageGallery() {
-    const [selectedImage, setSelectedImage] = useState<string>(PRODUCT_DATA.images.main);
+    const galleryImages = PRODUCT_DATA.images.sub;
+    const [selectedImage, setSelectedImage] = useState<string>(galleryImages[0]);
 
     return (
         <div className="flex flex-col gap-4">
@@ -25,17 +26,7 @@ export function ProductImageGallery() {
 
             {/* Thumbnails */}
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-8">
-                <button
-                    onClick={() => setSelectedImage(PRODUCT_DATA.images.main)}
-                    className={cn(
-                        "relative aspect-square overflow-hidden rounded-xl border-2",
-                        selectedImage === PRODUCT_DATA.images.main ? "border-brand" : "border-transparent hover:border-line"
-                    )}
-                >
-                    <Image src={PRODUCT_DATA.images.main} alt="Main Thumb" fill sizes="80px" className="object-cover" />
-                </button>
-
-                {PRODUCT_DATA.images.sub.map((img, idx) => (
+                {galleryImages.map((img, idx) => (
                     <button
                         key={idx}
                         onClick={() => setSelectedImage(img)}

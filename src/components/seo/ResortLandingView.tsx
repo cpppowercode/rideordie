@@ -101,7 +101,7 @@ function FamilyGuideLinks({ landing }: { landing: ResortLanding }) {
 
 export function ResortLandingView({ landing }: { landing: ResortLanding }) {
   const showPrice = landing.layout === "full";
-  const showImage = landing.layout !== "minimal";
+  const showImage = landing.layout !== "minimal" && Boolean(landing.image);
 
   return (
     <article className="bg-white" data-testid={`resort-${landing.slug}`}>
@@ -120,7 +120,7 @@ export function ResortLandingView({ landing }: { landing: ResortLanding }) {
       </header>
 
       <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
-        {showImage ? (
+        {showImage && landing.image ? (
           <div className="relative mb-10 aspect-[16/10] overflow-hidden rounded-[16px] bg-snow">
             <Image
               src={landing.image}

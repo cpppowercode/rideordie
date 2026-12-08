@@ -34,7 +34,8 @@ export type ResortLanding = {
   keywords: string;
   layout: "full" | "standard" | "minimal";
   mentionBadgeFee: boolean;
-  image: string;
+  /** 없으면 본문 사진을 보여 주지 않고, OG는 사이트 기본 이미지를 쓴다. */
+  image?: string;
   imageAlt: string;
   intro: string[];
   sections?: {
@@ -124,7 +125,6 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     keywords: "하이원 스키강습 어린이, 하이원 보드강습, 어린이 스키강습",
     layout: "full",
     mentionBadgeFee: false,
-    image: LESSON_PHOTOS.lesson,
     imageAlt: "하이원 슬로프에서 진행하는 어린이 스키·보드 강습",
     intro: [
       "정선 하이원 슬로프에서 아이와 나란히 서는 강습입니다. 첫 미끄러짐부터 턴이 붙을 때까지, 공인 강사가 한 아이 페이스에 맞춰 옆에서 붙습니다.",
