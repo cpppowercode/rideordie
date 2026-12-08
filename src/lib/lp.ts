@@ -180,22 +180,42 @@ export function lpChannelProfile(attr: LpAttribution): Record<string, string> {
   return profile;
 }
 
-/* ---------- 픽셀: 대화가 실제로 만들어질 때만 ---------- */
+/* ---------- 모바일 판별: 모바일에서는 상담창을 자동으로 열지 않는다 ---------- */
 
-export const LP_CHAT_EVENTS = ["Contact", "Lead"] as const;
-const EVENT_KEY_PREFIX = "rd_lp_event_";
+export const LP_MOBILE_MAX_WIDTH = 768;
+const IN_APP_UA = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i;
+
+export type LpDeviceInfo = {
+  width: number;
+  coarsePointer: boolean;
+  maxTouchPoints: number;
+  userAgent: string;
+};
 
 /**
- * 손님이 실제로 대화를 만들었을 때 Contact·Lead를 세션당 한 번만 보낸다.
- * fbq가 없으면 보내지 않고 표시도 남기지 않는다(다음 기회에 다시 시도).
+ * 좁은 화면(768px 이하), 터치 기기, 인스타·페북 인앱 브라우저 중 하나면 모바일.
+ * 모바일은 하단 버튼을 누를 때만 상담창을 연다. PC만 기존처럼 자동으로 연다.
  */
-export function trackLpChatCreated(
+export function isLpMobile(d: LpDeviceInfo): boolean {
+  if (d.width <= LP_MOBILE_MAX_WIDTH) return true;
+  if (d.coarsePointer || d.maxTouchPoints > 0) return true;
+  return IN_APP_UA.test(d.userAgent);
+}
+
+/* ---------- 픽셀 ---------- */
+
+export const LP_CHAT_EVENTS = ["Contact", "Lead"] as const;
+export const LP_LEAD_ONLY = ["Lead"] as const;
+const EVENT_KEY_PREFIX = "rd_lp_event_";
+
+function trackOnce(
+  events: readonly string[],
   fbq: ((...args: unknown[]) => void) | undefined,
   storage: StorageLike | null,
 ): string[] {
   if (!fbq) return [];
   const sent: string[] = [];
-  for (const event of LP_CHAT_EVENTS) {
+  for (const event of events) {
     const key = `${EVENT_KEY_PREFIX}${event}`;
     let done = false;
     try {
@@ -213,4 +233,26 @@ export function trackLpChatCreated(
     }
   }
   return sent;
+}
+
+/**
+ * 손님이 실제로 대화를 만들었을 때(세션당 한 번).
+ * - PC: Contact·Lead (기존 동작)
+ * - 모바일: Lead만. Contact는 하단 버튼을 누를 때 보낸다.
+ * fbq가 없으면 보내지 않고 표시도 남기지 않는다(다음 기회에 다시 시도).
+ */
+export function trackLpChatCreated(
+  fbq: ((...args: unknown[]) => void) | undefined,
+  storage: StorageLike | null,
+  options: { mobile?: boolean } = {},
+): string[] {
+  return trackOnce(options.mobile ? LP_LEAD_ONLY : LP_CHAT_EVENTS, fbq, storage);
+}
+
+/** 모바일에서 하단 '채널톡으로 문의하기' 버튼을 눌렀을 때 Contact(세션당 한 번). */
+export function trackLpButtonContact(
+  fbq: ((...args: unknown[]) => void) | undefined,
+  storage: StorageLike | null,
+): string[] {
+  return trackOnce(["Contact"], fbq, storage);
 }

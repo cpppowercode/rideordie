@@ -3,12 +3,15 @@ import { expect, test, type Page } from "@playwright/test";
 const IG_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0.30.109 (iPhone14,5; iOS 17_5; ko_KR; ko-KR; scale=3.00; 1170x2532; 600000000)";
 
-test.use({
+const DESKTOP_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+const mobileUse = {
   userAgent: IG_UA,
   viewport: { width: 390, height: 844 },
   isMobile: true,
   hasTouch: true,
-});
+};
 
 type Cmd = [string, ...unknown[]];
 type W = Window & {
@@ -73,6 +76,9 @@ async function installFakes(page: Page, openDelayMs: number) {
 const URL =
   "/lp?utm_source=instagram&utm_medium=paid&utm_campaign=lp-test&fbclid=testclid";
 
+test.describe("모바일(인스타 인앱)", () => {
+test.use(mobileUse);
+
 test("/lp: 내용·노이인덱스·링크 없음", async ({ page }) => {
   await installFakes(page, 100);
   await page.goto(URL);
@@ -100,53 +106,78 @@ test("/lp: 내용·노이인덱스·링크 없음", async ({ page }) => {
   expect(smallest).toBeGreaterThanOrEqual(12);
 });
 
-test("/lp: 자동 열기·늦게 뜨면 재시도·닫으면 버튼·이동/팝업 없음", async ({ page }) => {
+test("/lp 모바일: 자동으로 열지 않고, 버튼을 눌러야 연다. 버튼 Contact·대화 Lead 각 1회", async ({ page }) => {
   const popups: string[] = [];
   page.on("popup", (p) => popups.push(p.url()));
-  await installFakes(page, 2200); // 위젯이 늦게 뜨는 상황
+  await installFakes(page, 300);
   await page.goto(URL);
-  await expect(page.locator("#fake-ch")).toBeVisible({ timeout: 15000 });
-  const start = new globalThis.URL(page.url());
-  expect(start.pathname).toBe("/lp");
-  // 열린 화면 스크린샷
-  await page.screenshot({ path: "/workspace/lp-shots/fake-open.png" });
-  // PageView만, Contact/Lead 없음
-  let fbq = await page.evaluate(() => (window as unknown as W).__fbq);
-  expect(fbq.some((c) => c[0] === "track" && c[1] === "PageView")).toBe(true);
-  expect(fbq.some((c) => c[1] === "Contact" || c[1] === "Lead")).toBe(false);
-  // 부팅 프로필에 UTM·fbclid
+  await expect(page.getByTestId("lp-page")).toBeVisible();
+  // 자동 열기 재시도(최대 8회 × 1.5초)가 끝날 만큼 기다린다.
+  await page.waitForTimeout(6000);
+  const cmds = async () =>
+    page.evaluate(() => (window as unknown as W).__cmds.map((c) => c[0]));
+  let c = await cmds();
+  expect(c).toContain("boot");
+  expect(c).not.toContain("openChat");
+  expect(c).not.toContain("showMessenger");
+  await expect(page.locator("#fake-ch")).toHaveCount(0);
   const boot = await page.evaluate(() =>
-    (window as unknown as W).__cmds.find((c) => c[0] === "boot"),
+    (window as unknown as W).__cmds.find((x) => x[0] === "boot"),
   );
   const opts = JSON.stringify(boot?.[1]);
   expect(opts).toContain("instagram");
   expect(opts).toContain("testclid");
   expect(opts).toContain("hideChannelButtonOnBoot");
-  // 닫기 → 하단 버튼 보임, 아직 이벤트 없음
-  await page.evaluate(() => (window as unknown as { ChannelIO: (n: string) => void }).ChannelIO("hideMessenger"));
-  await expect(page.locator("#fake-ch")).toHaveCount(0);
-  await expect(page.getByTestId("lp-open")).toBeVisible();
-  await expect(page.getByTestId("lp-open")).toHaveText("Ride or Die 채널톡으로 문의하기");
-  await page.screenshot({ path: "/workspace/lp-shots/fake-closed.png" });
-  await page.screenshot({ path: "/workspace/lp-shots/fake-closed-full.png", fullPage: true });
-  // 버튼으로 다시 열기: 이동·팝업 없음, 이벤트 없음
+  let fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+  expect(fbq.some((x) => x[0] === "track" && x[1] === "PageView")).toBe(true);
+  expect(fbq.some((x) => x[1] === "Contact" || x[1] === "Lead")).toBe(false);
+
+  // 버튼 → 열기 + Contact 1회
   await page.getByTestId("lp-open").click();
   await expect(page.locator("#fake-ch")).toBeVisible({ timeout: 10000 });
+  await page.getByTestId("lp-open").click({ force: true }).catch(() => {});
+  fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+  expect(fbq.filter((x) => x[1] === "Contact").length).toBe(1);
+  expect(fbq.filter((x) => x[1] === "Lead").length).toBe(0);
+
+  // 첫 대화 → Lead 1회, Contact 중복 없음
+  await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
+  await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
+  fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+  expect(fbq.filter((x) => x[1] === "Contact").length).toBe(1);
+  expect(fbq.filter((x) => x[1] === "Lead").length).toBe(1);
+  expect(fbq.filter((x) => x[1] === "PageView").length).toBe(1);
+
   expect(new globalThis.URL(page.url()).pathname).toBe("/lp");
   expect(popups).toEqual([]);
   expect(page.context().pages().length).toBe(1);
-  fbq = await page.evaluate(() => (window as unknown as W).__fbq);
-  expect(fbq.some((c) => c[1] === "Contact" || c[1] === "Lead")).toBe(false);
+  c = await cmds();
+  expect(c).toContain("openChat");
+});
 });
 
-test("/lp: 대화를 만들었을 때만 Contact·Lead, 세션당 한 번", async ({ page }) => {
-  await installFakes(page, 100);
-  await page.goto(URL);
-  await expect(page.locator("#fake-ch")).toBeVisible({ timeout: 15000 });
-  await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
-  await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
-  const fbq = await page.evaluate(() => (window as unknown as W).__fbq);
-  expect(fbq.filter((c) => c[1] === "Contact").length).toBe(1);
-  expect(fbq.filter((c) => c[1] === "Lead").length).toBe(1);
-  expect(fbq.filter((c) => c[1] === "PageView").length).toBe(1);
+test.describe("PC", () => {
+  test.use({
+    userAgent: DESKTOP_UA,
+    viewport: { width: 1440, height: 900 },
+    isMobile: false,
+    hasTouch: false,
+  });
+
+  test("/lp PC: 기존처럼 자동으로 열고, 대화 생성 때 Contact·Lead 각 1회", async ({ page }) => {
+    await installFakes(page, 2200);
+    await page.goto(URL);
+    await expect(page.locator("#fake-ch")).toBeVisible({ timeout: 15000 });
+    let fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+    expect(fbq.some((x) => x[1] === "Contact" || x[1] === "Lead")).toBe(false);
+    await page.getByTestId("lp-open").click({ force: true });
+    fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+    // PC 버튼은 Contact를 보내지 않는다(기존 동작).
+    expect(fbq.some((x) => x[1] === "Contact")).toBe(false);
+    await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
+    await page.evaluate(() => (window as unknown as W).__ch.chatCreated());
+    fbq = await page.evaluate(() => (window as unknown as W).__fbq);
+    expect(fbq.filter((x) => x[1] === "Contact").length).toBe(1);
+    expect(fbq.filter((x) => x[1] === "Lead").length).toBe(1);
+  });
 });
