@@ -1,6 +1,8 @@
 "use client";
 
-type ChannelTalkOpenButtonProps = {
+import type { ButtonHTMLAttributes } from "react";
+
+type ChannelTalkOpenButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   className?: string;
   children?: React.ReactNode;
 };
@@ -9,12 +11,17 @@ type ChannelTalkOpenButtonProps = {
 export function ChannelTalkOpenButton({
   className = "fb-btn-ghost",
   children = "채널톡 상담",
+  type = "button",
+  onClick,
+  ...rest
 }: ChannelTalkOpenButtonProps) {
   return (
     <button
-      type="button"
+      type={type}
       className={className}
-      onClick={() => {
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
         try {
           const ch = (window as Window & { ChannelIO?: (...args: unknown[]) => void })
             .ChannelIO;
@@ -23,6 +30,7 @@ export function ChannelTalkOpenButton({
           // no-op
         }
       }}
+      {...rest}
     >
       {children}
     </button>
