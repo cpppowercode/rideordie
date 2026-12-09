@@ -49,7 +49,8 @@ const welli = resortLandingBySlug("welli-hilli");
 assert.ok(vivaldi?.mentionBadgeFee && vivaldi.intro.some((p) => p.includes("패찰비")));
 assert.ok(jisan?.mentionBadgeFee && jisan.intro.some((p) => p.includes("패찰비")));
 assert.ok(welli?.mentionBadgeFee && welli.intro.some((p) => p.includes("패찰비")));
-assert.ok(welli?.faqs.some((f) => f.a.includes("40,000")));
+assert.ok(welli?.faqs.some((f) => f.a.includes("40,000") && f.a.includes("80,000")));
+assert.ok(!JSON.stringify(welli).includes("2·3·4시간 동일"));
 assert.ok(!JSON.stringify(welli).includes("확정 전"));
 
 assert.ok(

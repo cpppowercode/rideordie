@@ -39,7 +39,8 @@ assert.ok(mockAnswer("용평 3:1 돼요?", S, REG).includes("3:1은 없어요"))
 // 패찰비는 비발디·지산·웰리힐리
 assert.ok(/패찰비는 없어요/.test(presetAnswer("high1", S, REG)!));
 assert.ok(/40,000/.test(presetAnswer("welli", S, REG)!));
-assert.ok(/2·3·4시간 동일/.test(presetAnswer("welli", S, REG)!));
+assert.ok(/80,000/.test(presetAnswer("welli", S, REG)!));
+assert.ok(!/2·3·4시간 동일/.test(presetAnswer("welli", S, REG)!));
 assert.ok(/12,500/.test(presetAnswer("vivaldi", S, REG)!) && /35,000/.test(presetAnswer("jisan", S, REG)!));
 
 // 지식 파일 검증

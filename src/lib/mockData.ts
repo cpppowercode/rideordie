@@ -8,7 +8,6 @@ export const PRODUCT_DATA = {
     images: {
         hero: LESSON_PHOTOS.hero,
         heroMobile: LESSON_PHOTOS.heroMobile,
-        main: LESSON_PHOTOS.lesson,
         sub: [
             LESSON_PHOTOS.carve,
             LESSON_PHOTOS.jump,
@@ -17,7 +16,6 @@ export const PRODUCT_DATA = {
             LESSON_PHOTOS.slope,
         ],
         detail: [
-            LESSON_PHOTOS.lesson,
             LESSON_PHOTOS.carve,
             LESSON_PHOTOS.jump,
             LESSON_PHOTOS.lift,

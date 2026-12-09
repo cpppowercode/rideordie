@@ -6,7 +6,6 @@
 export const LESSON_PHOTOS = {
   hero: "/images/lessons/hero.webp",
   heroMobile: "/images/lessons/hero-mobile.webp",
-  lesson: "/images/lessons/lesson.webp",
   carve: "/images/lessons/gallery-carve.webp",
   lift: "/images/lessons/gallery-lift.webp",
   jump: "/images/lessons/gallery-jump.webp",

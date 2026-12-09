@@ -34,7 +34,8 @@ export type ResortLanding = {
   keywords: string;
   layout: "full" | "standard" | "minimal";
   mentionBadgeFee: boolean;
-  image: string;
+  /** 없으면 본문 사진을 보여 주지 않고, OG는 사이트 기본 이미지를 쓴다. */
+  image?: string;
   imageAlt: string;
   intro: string[];
   sections?: {
@@ -124,7 +125,6 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     keywords: "하이원 스키강습 어린이, 하이원 보드강습, 어린이 스키강습",
     layout: "full",
     mentionBadgeFee: false,
-    image: LESSON_PHOTOS.lesson,
     imageAlt: "하이원 슬로프에서 진행하는 어린이 스키·보드 강습",
     intro: [
       "정선 하이원 슬로프에서 아이와 나란히 서는 강습입니다. 첫 미끄러짐부터 턴이 붙을 때까지, 공인 강사가 한 아이 페이스에 맞춰 옆에서 붙습니다.",
@@ -191,7 +191,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     intro: [
       "홍천 웰리힐리파크는 서울에서 당일로 오기 쉬운 슬로프입니다. 주말에 아이와 잠깐 다녀오기 좋은 리듬으로 강습을 짭니다.",
       "초급 지형이 완만해 첫 스키·보드를 붙이기 좋습니다. 공인 강사가 아이 키와 걷는 속도에 맞춰 리프트와 슬로프를 고릅니다.",
-      "강습비 외에 패찰비가 별도입니다(1인 40,000원, 2·3·4시간 동일).",
+      "강습비 외에 패찰비가 별도입니다(1인 2시간 40,000원, 3시간은 4시간과 같은 80,000원).",
     ],
     sections: [
       {
@@ -237,7 +237,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
       ...SHARED_FACTS_FAQ,
       {
         q: "패찰비가 따로 있나요?",
-        a: "네. 웰리힐리는 강습비 외에 패찰비가 별도입니다(1인 40,000원, 2·3·4시간 동일). 온라인 결제 때 함께 계산됩니다.",
+        a: "네. 웰리힐리는 강습비 외에 패찰비가 별도입니다(1인 2시간 40,000원, 3시간은 4시간과 같은 80,000원). 온라인 결제 때 함께 계산됩니다.",
       },
     ],
   },
