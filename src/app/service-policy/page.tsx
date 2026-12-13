@@ -128,6 +128,11 @@ export default function ServicePolicy() {
               </div>
               
               <div>
+                <p className="font-semibold mb-2">시즌강습권:</p>
+                <p>할인가로 결제된 시즌강습권 예약건은 환불 및 취소가 불가합니다. 단, 기상악화·스키장 운영중단·회사 사정으로 강습이 불가능한 경우는 제9조 예외 기준을 따르며, 강습 시작 3일 전까지 서면 통지 시 제3자에게 수강권을 양도할 수 있습니다.</p>
+              </div>
+
+              <div>
                 <p className="font-semibold mb-2">기상 악화·천재지변:</p>
                 <ul className="list-disc pl-6 space-y-1">
                   <li>스키장 운영 중단, 도로 통제 등 강습 불가 시: 전액 환불 또는 날짜 변경(택1)</li>
