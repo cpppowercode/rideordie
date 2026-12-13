@@ -334,7 +334,13 @@ export function HistoryViews({ history }: HistoryViewsProps) {
           <p className="empty">이 종목의 피드백이 아직 없습니다.</p>
         ) : (
           <ol className="ladder">
-            {history.byStep.map((row) =>
+            {history.byStep
+              // 손님에게는 표시(○△✕)가 있었거나 '다음에 배울 단계'로 체크된 단계만 보여 준다
+              .filter(
+                (row) =>
+                  row.kind === "step" && (!row.neverMarked || row.isNextStep),
+              )
+              .map((row) =>
               row.kind === "milestone" ? (
                 <li key={`ms-${row.step}`} className="gate">
                   {row.step}
