@@ -30,6 +30,9 @@ export const FLOOR_LESSON_DISABLED_MESSAGE =
 
 export const FLOOR_LESSON_PRICE_UNSET = "가격 미정";
 
+/** 손님 빈자리 화면에 붙는 미리보기 예시 배너 문구. */
+export const FLOOR_LESSON_DEMO_BANNER = "예시 데이터(미리보기 전용)";
+
 const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"] as const;
 
 export function isFloorLessonResortKey(

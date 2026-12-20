@@ -1,5 +1,6 @@
 import { adminApiBaseUrl } from "@/lib/customer-feedback/admin";
 import { ADMIN_TENANT_ID } from "@/lib/site";
+import { buildFloorLessonDemoAvailability } from "./demo";
 import {
   floorLessonDateRange,
   isFloorLessonResortKey,
@@ -18,6 +19,13 @@ import { FLOOR_LESSON_STATUSES } from "./types";
 /** 어드민 부하 완화용 짧은 캐시(초). 1~5분 범위. */
 export const FLOOR_LESSON_REVALIDATE_SECONDS = 120;
 
+/**
+ * 홈페이지 Vercel 미리보기에서만 쓰는 어드민 PR 미리보기 origin.
+ * 새 env 없이 코드 상수로 고정(어드민 PR #215 미리보기).
+ */
+export const FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN =
+  "https://admin-git-cursor-floor-lesson-availability-50cc-dj-s-projects22.vercel.app";
+
 const FLOOR_LESSON_PATH = "/api/public/floor-lesson/availability";
 
 function adminHeaders(): HeadersInit {
@@ -29,11 +37,27 @@ function adminHeaders(): HeadersInit {
   return headers;
 }
 
+/** preview → 어드민 미리보기, 그 외 → 기존 ADMIN_RESERVATIONS_URL 파생. */
+export function resolveFloorLessonAdminBaseUrl(
+  vercelEnv: string | undefined = process.env.VERCEL_ENV,
+): string {
+  if (vercelEnv === "preview") {
+    return FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN;
+  }
+  return adminApiBaseUrl();
+}
+
+export function isFloorLessonPreviewEnv(
+  vercelEnv: string | undefined = process.env.VERCEL_ENV,
+): boolean {
+  return vercelEnv === "preview";
+}
+
 export function floorLessonAvailabilityUrl(
   resort: FloorLessonResortKey,
   from: string,
   to: string,
-  baseUrl: string = adminApiBaseUrl(),
+  baseUrl: string = resolveFloorLessonAdminBaseUrl(),
 ): string {
   const url = new URL(`${baseUrl.replace(/\/$/, "")}${FLOOR_LESSON_PATH}`);
   url.searchParams.set("resort", resort);
@@ -118,25 +142,35 @@ export function normalizeFloorLessonAvailability(
   };
 }
 
+export type FetchFloorLessonOptions = {
+  from?: string;
+  to?: string;
+  now?: Date;
+  fetchImpl?: typeof fetch;
+  /** 테스트·명시 주입용. 기본은 process.env.VERCEL_ENV */
+  vercelEnv?: string;
+  /** 테스트용 베이스 URL 덮어쓰기 */
+  baseUrl?: string;
+};
+
 /**
  * 어드민 공개 빈자리 API.
  * 404·네트워크·파싱 실패는 unavailable 로 돌려 화면이 깨지지 않게 한다.
  * ADMIN_API_TOKEN·ADMIN_RESERVATIONS_URL(베이스 파생)·ADMIN_TENANT_ID 만 사용.
+ * preview 에서는 어드민 PR 미리보기 origin 을 쓴다.
  */
 export async function fetchFloorLessonAvailability(
   resort: FloorLessonResortKey,
-  options?: {
-    from?: string;
-    to?: string;
-    now?: Date;
-    fetchImpl?: typeof fetch;
-  },
+  options?: FetchFloorLessonOptions,
 ): Promise<FloorLessonAvailabilityResult> {
   const range = floorLessonDateRange(options?.now);
   const from = options?.from ?? range.from;
   const to = options?.to ?? range.to;
   const fetchImpl = options?.fetchImpl ?? fetch;
-  const url = floorLessonAvailabilityUrl(resort, from, to);
+  const vercelEnv = options?.vercelEnv ?? process.env.VERCEL_ENV;
+  const baseUrl =
+    options?.baseUrl ?? resolveFloorLessonAdminBaseUrl(vercelEnv);
+  const url = floorLessonAvailabilityUrl(resort, from, to, baseUrl);
 
   let response: Response;
   try {
@@ -152,6 +186,8 @@ export async function fetchFloorLessonAvailability(
 
   if (
     response.status === 404 ||
+    response.status === 401 ||
+    response.status === 403 ||
     response.status === 501 ||
     response.status === 502 ||
     response.status === 503
@@ -169,5 +205,32 @@ export async function fetchFloorLessonAvailability(
     return { ok: false, unavailable: true, status: response.status };
   }
 
-  return { ok: true, data };
+  return { ok: true, data, source: "admin" };
+}
+
+/**
+ * 페이지·임베드용. preview 에서만 어드민 실패 시 예시 데이터 폴백.
+ * production·그 외에서는 예시 데이터를 절대 쓰지 않는다.
+ */
+export async function loadFloorLessonAvailability(
+  resort: FloorLessonResortKey,
+  options?: FetchFloorLessonOptions,
+): Promise<FloorLessonAvailabilityResult> {
+  const vercelEnv = options?.vercelEnv ?? process.env.VERCEL_ENV;
+  const result = await fetchFloorLessonAvailability(resort, {
+    ...options,
+    vercelEnv,
+  });
+
+  if (result.ok) return result;
+
+  if (isFloorLessonPreviewEnv(vercelEnv)) {
+    return {
+      ok: true,
+      data: buildFloorLessonDemoAvailability(resort, options?.now),
+      source: "demo",
+    };
+  }
+
+  return result;
 }

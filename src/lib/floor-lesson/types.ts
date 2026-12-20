@@ -35,6 +35,13 @@ export type FloorLessonAvailability = {
   days: FloorLessonDay[];
 };
 
+/** admin = 어드민 응답, demo = 미리보기 전용 예시(운영 금지). */
+export type FloorLessonDataSource = "admin" | "demo";
+
 export type FloorLessonAvailabilityResult =
-  | { ok: true; data: FloorLessonAvailability }
+  | {
+      ok: true;
+      data: FloorLessonAvailability;
+      source: FloorLessonDataSource;
+    }
   | { ok: false; unavailable: true; status: number };

@@ -1,16 +1,21 @@
 /**
- * 바닥강습 빈자리 — 표시·날짜·어드민 fetch(mock) 단위 테스트.
+ * 바닥강습 빈자리 — 표시·날짜·어드민 fetch(mock)·미리보기 폴백 단위 테스트.
  * 운영 어드민/DB 에 쓰지 않는다.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
+  FLOOR_LESSON_DEMO_BANNER,
   FLOOR_LESSON_DISABLED_MESSAGE,
+  FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN,
   FLOOR_LESSON_PRICE_UNSET,
   FLOOR_LESSON_REVALIDATE_SECONDS,
   FLOOR_LESSON_STATUS_LABEL,
   FLOOR_LESSON_UNAVAILABLE_MESSAGE,
   FLOOR_LESSON_WINDOW_DAYS,
   addDaysYmd,
+  buildFloorLessonDemoAvailability,
   fetchFloorLessonAvailability,
   floorLessonAvailabilityUrl,
   floorLessonDateRange,
@@ -19,9 +24,12 @@ import {
   formatFloorLessonPrice,
   formatFloorLessonPrices,
   formatFloorLessonSlot,
+  isFloorLessonPreviewEnv,
   isFloorLessonResortKey,
+  loadFloorLessonAvailability,
   normalizeFloorLessonAvailability,
   parseFloorLessonResort,
+  resolveFloorLessonAdminBaseUrl,
   resortLabel,
   statusLabel,
   visibleFloorLessonDays,
@@ -32,6 +40,10 @@ process.env.ADMIN_API_TOKEN =
 process.env.ADMIN_RESERVATIONS_URL =
   process.env.ADMIN_RESERVATIONS_URL ||
   "https://admin.rideordie.kr/api/reservations";
+
+function readUiSource(rel: string): string {
+  return readFileSync(join(process.cwd(), rel), "utf8");
+}
 
 async function main() {
   // --- 스키장 키 (홈페이지 SSOT high1 / yongpyong) ---
@@ -50,10 +62,11 @@ async function main() {
   assert.equal(statusLabel("almost_full"), "마감임박");
   assert.equal(statusLabel("closed"), "마감");
   assert.equal(FLOOR_LESSON_STATUS_LABEL.available, "자리 있음");
+  assert.equal(FLOOR_LESSON_DEMO_BANNER, "예시 데이터(미리보기 전용)");
   assert.ok(!/API|404|token|endpoint/i.test(FLOOR_LESSON_UNAVAILABLE_MESSAGE));
   assert.ok(!/API|404|token|endpoint/i.test(FLOOR_LESSON_DISABLED_MESSAGE));
 
-  // --- 가격·시각 null 처리 (지어내지 않음) ---
+  // --- 가격·시각 null 처리 (표시 헬퍼는 유지, 손님 UI에서는 쓰지 않음) ---
   assert.equal(formatFloorLessonPrice(null), FLOOR_LESSON_PRICE_UNSET);
   assert.equal(formatFloorLessonPrice(140000), "140,000원");
   assert.equal(formatFloorLessonSlot(null), null);
@@ -99,6 +112,24 @@ async function main() {
     ["2026-12-20", "2026-12-21", "2026-12-22"],
   );
 
+  // --- 미리보기/운영 베이스 URL ---
+  assert.equal(isFloorLessonPreviewEnv("preview"), true);
+  assert.equal(isFloorLessonPreviewEnv("production"), false);
+  assert.equal(isFloorLessonPreviewEnv(undefined), false);
+  assert.equal(
+    resolveFloorLessonAdminBaseUrl("preview"),
+    FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN,
+  );
+  assert.equal(
+    resolveFloorLessonAdminBaseUrl("production"),
+    "https://admin.rideordie.kr",
+  );
+  assert.ok(
+    FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN.includes(
+      "admin-git-cursor-floor-lesson-availability",
+    ),
+  );
+
   // --- URL·정규화 ---
   {
     const url = floorLessonAvailabilityUrl(
@@ -112,6 +143,16 @@ async function main() {
     assert.ok(url.includes("from=2026-12-20"));
     assert.ok(url.includes("to=2027-01-20"));
     assert.ok(!url.includes("ADMIN_API_TOKEN"));
+  }
+
+  {
+    const previewUrl = floorLessonAvailabilityUrl(
+      "high1",
+      "2026-12-20",
+      "2027-01-20",
+      resolveFloorLessonAdminBaseUrl("preview"),
+    );
+    assert.ok(previewUrl.startsWith(`${FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN}/api/public/floor-lesson/availability?`));
   }
 
   {
@@ -156,14 +197,31 @@ async function main() {
   assert.equal(normalizeFloorLessonAvailability(null, "high1"), null);
   assert.equal(normalizeFloorLessonAvailability("nope", "high1"), null);
 
-  // --- fetch mock: 성공 ---
+  // --- 예시 데이터: 하이원 활성 + 세 상태, 용평 비활성 ---
+  {
+    const demo = buildFloorLessonDemoAvailability(
+      "high1",
+      new Date("2026-12-20T05:00:00+09:00"),
+    );
+    assert.equal(demo.enabled, true);
+    assert.ok(demo.days.length >= 30);
+    const statuses = new Set(demo.days.map((d) => d.status));
+    assert.ok(statuses.has("available"));
+    assert.ok(statuses.has("almost_full"));
+    assert.ok(statuses.has("closed"));
+    const yp = buildFloorLessonDemoAvailability("yongpyong");
+    assert.equal(yp.enabled, false);
+  }
+
+  // --- fetch mock: 성공 (admin source) ---
   {
     const result = await fetchFloorLessonAvailability("high1", {
       from: "2026-12-20",
       to: "2027-01-20",
+      vercelEnv: "production",
       fetchImpl: async (input, init) => {
         const url = String(input);
-        assert.ok(url.includes("/api/public/floor-lesson/availability"));
+        assert.ok(url.includes("admin.rideordie.kr/api/public/floor-lesson/availability"));
         assert.ok(url.includes("resort=high1"));
         const headers = new Headers(init?.headers);
         const token = process.env.ADMIN_API_TOKEN?.trim() || "";
@@ -193,15 +251,41 @@ async function main() {
     });
     assert.equal(result.ok, true);
     if (result.ok) {
+      assert.equal(result.source, "admin");
       assert.equal(result.data.enabled, true);
       assert.equal(result.data.prices["2:1"], null);
       assert.equal(result.data.days.length, 2);
     }
   }
 
-  // --- fetch mock: 404 → 준비 중 ---
+  // --- preview: 어드민 미리보기 URL 호출 ---
   {
-    const result = await fetchFloorLessonAvailability("yongpyong", {
+    const result = await fetchFloorLessonAvailability("high1", {
+      vercelEnv: "preview",
+      fetchImpl: async (input) => {
+        const url = String(input);
+        assert.ok(url.startsWith(FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN));
+        return new Response(
+          JSON.stringify({
+            resort: "high1",
+            enabled: true,
+            durationMinutes: 60,
+            slot: null,
+            prices: { "1:1": null, "2:1": null, "3:1": null },
+            days: [{ date: "2026-12-20", status: "available" }],
+          }),
+          { status: 200 },
+        );
+      },
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal(result.source, "admin");
+  }
+
+  // --- load: production 404 → unavailable, 예시 금지 ---
+  {
+    const result = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "production",
       fetchImpl: async () =>
         new Response(JSON.stringify({ error: "not found" }), { status: 404 }),
     });
@@ -212,23 +296,66 @@ async function main() {
     }
   }
 
-  // --- fetch mock: 네트워크 오류 ---
+  // --- load: production 네트워크 오류 → unavailable, 예시 금지 ---
   {
-    const result = await fetchFloorLessonAvailability("high1", {
+    const result = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "production",
       fetchImpl: async () => {
         throw new Error("network down");
       },
     });
     assert.equal(result.ok, false);
-    if (!result.ok) {
-      assert.equal(result.unavailable, true);
-      assert.equal(result.status, 0);
+    if (!result.ok) assert.equal(result.unavailable, true);
+  }
+
+  // --- load: preview 실패 → 예시 데이터 + demo source ---
+  {
+    const result = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "preview",
+      now: new Date("2026-12-20T05:00:00+09:00"),
+      fetchImpl: async () =>
+        new Response("unauthorized", { status: 401 }),
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.source, "demo");
+      assert.equal(result.data.enabled, true);
+      assert.ok(result.data.days.some((d) => d.status === "available"));
+      assert.ok(result.data.days.some((d) => d.status === "almost_full"));
+      assert.ok(result.data.days.some((d) => d.status === "closed"));
+    }
+  }
+
+  // --- load: preview 성공 → admin source (예시 아님) ---
+  {
+    const result = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "preview",
+      fetchImpl: async (input) => {
+        assert.ok(String(input).startsWith(FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN));
+        return new Response(
+          JSON.stringify({
+            resort: "high1",
+            enabled: true,
+            durationMinutes: 60,
+            slot: null,
+            prices: { "1:1": null, "2:1": null, "3:1": null },
+            days: [{ date: "2026-12-25", status: "almost_full" }],
+          }),
+          { status: 200 },
+        );
+      },
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.source, "admin");
+      assert.equal(result.data.days[0]?.status, "almost_full");
     }
   }
 
   // --- fetch mock: enabled=false (용평 준비) ---
   {
     const result = await fetchFloorLessonAvailability("yongpyong", {
+      vercelEnv: "production",
       fetchImpl: async () =>
         new Response(
           JSON.stringify({
@@ -243,7 +370,55 @@ async function main() {
         ),
     });
     assert.equal(result.ok, true);
-    if (result.ok) assert.equal(result.data.enabled, false);
+    if (result.ok) {
+      assert.equal(result.source, "admin");
+      assert.equal(result.data.enabled, false);
+    }
+  }
+
+  // --- UI: 손님 화면·컴포넌트에 상담/예약/결제/가격 표시·링크·버튼 없음 ---
+  {
+    const uiFiles = [
+      "src/app/floor-lesson/page.tsx",
+      "src/components/floor-lesson/FloorLessonAvailability.tsx",
+      "src/components/floor-lesson/FloorLessonResortTabs.tsx",
+    ];
+    const forbidden = [
+      "KakaoConsultLink",
+      "KAKAO_CONSULT",
+      "카톡 상담",
+      "ChannelTalk",
+      "예약하기",
+      "결제",
+      "btn-primary",
+      "formatFloorLessonPrice",
+      "formatFloorLessonPrices",
+      "가격 미정",
+      "showConsultLink",
+    ];
+    for (const file of uiFiles) {
+      const src = readUiSource(file);
+      for (const needle of forbidden) {
+        assert.ok(
+          !src.includes(needle),
+          `${file} must not include "${needle}"`,
+        );
+      }
+      assert.ok(!/<button\b/i.test(src), `${file} must not include <button>`);
+      // 스키장 탭 Link 는 허용. 외부 상담·결제 a 태그는 금지.
+      if (file.includes("FloorLessonAvailability") || file.includes("page.tsx")) {
+        assert.ok(
+          !/<a\b/i.test(src),
+          `${file} must not include <a> (consult/payment links)`,
+        );
+      }
+    }
+    const availabilitySrc = readUiSource(
+      "src/components/floor-lesson/FloorLessonAvailability.tsx",
+    );
+    assert.ok(availabilitySrc.includes("FLOOR_LESSON_DEMO_BANNER"));
+    assert.ok(availabilitySrc.includes("자리") || availabilitySrc.includes("statusLabel"));
+    assert.ok(!availabilitySrc.includes("prices"));
   }
 
   console.log("floor-lesson tests passed");

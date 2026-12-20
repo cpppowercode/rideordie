@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
-import { KakaoConsultLink } from "@/components/seo/KakaoConsultLink";
 import {
+  FLOOR_LESSON_DEMO_BANNER,
   FLOOR_LESSON_DISABLED_MESSAGE,
   FLOOR_LESSON_UNAVAILABLE_MESSAGE,
   formatFloorLessonDate,
-  formatFloorLessonPrices,
-  formatFloorLessonSlot,
-  resortLabel,
   statusLabel,
   visibleFloorLessonDays,
 } from "@/lib/floor-lesson";
@@ -24,42 +21,14 @@ const STATUS_CLASS: Record<FloorLessonDayStatus, string> = {
 
 type FloorLessonAvailabilityProps = {
   result: FloorLessonAvailabilityResult;
-  /** 상담 링크 표시(기본 true). 결제·예약 버튼은 넣지 않는다. */
-  showConsultLink?: boolean;
   className?: string;
 };
 
-function MetaRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 text-[14px]">
-      <span className="text-muted">{label}</span>
-      <span className="font-medium text-ink">{value}</span>
-    </div>
-  );
-}
-
 function EnabledPanel({ data }: { data: FloorLessonAvailability }) {
-  const slotLabel = formatFloorLessonSlot(data.slot);
-  const prices = formatFloorLessonPrices(data.prices);
   const days = visibleFloorLessonDays(data.days);
 
   return (
     <div className="space-y-5" data-testid="floor-lesson-ready">
-      <div className="space-y-2 rounded-[16px] border border-line bg-white p-4">
-        <MetaRow label="스키장" value={resortLabel(data.resort)} />
-        <MetaRow label="강습 시간" value={`${data.durationMinutes}분`} />
-        {slotLabel ? <MetaRow label="진행 시각" value={slotLabel} /> : null}
-        {prices.map((row) => (
-          <MetaRow key={row.ratio} label={row.ratio} value={row.label} />
-        ))}
-      </div>
-
       {days.length === 0 ? (
         <p
           className="rounded-[16px] border border-line bg-snow px-4 py-5 text-[15px] leading-relaxed text-muted"
@@ -108,20 +77,16 @@ function SoftMessage({
       data-testid={testId}
     >
       <p className="text-[16px] font-medium text-ink">{message}</p>
-      <p className="mt-2 text-[14px] leading-relaxed text-muted">
-        문의가 있으면 카톡으로 편하게 남겨 주세요.
-      </p>
     </div>
   );
 }
 
 /**
  * 상세 페이지에 끼워 넣을 수 있는 바닥강습 빈자리 목록.
- * 결제·예약 접수는 포함하지 않는다.
+ * 날짜별 자리 상태만 표시한다. 상담·가격·접수 CTA는 포함하지 않는다.
  */
 export function FloorLessonAvailability({
   result,
-  showConsultLink = true,
   className = "",
 }: FloorLessonAvailabilityProps) {
   let body: ReactNode;
@@ -144,22 +109,24 @@ export function FloorLessonAvailability({
     body = <EnabledPanel data={result.data} />;
   }
 
+  const showDemoBanner = result.ok && result.source === "demo";
+
   return (
     <section
       className={`space-y-5 ${className}`.trim()}
       data-testid="floor-lesson-availability"
+      data-source={result.ok ? result.source : "unavailable"}
     >
-      {body}
-      {showConsultLink ? (
-        <div className="pt-1">
-          <KakaoConsultLink
-            className="btn-ghost w-full text-[16px] sm:w-auto"
-            testId="floor-lesson-consult"
-          >
-            카톡 상담
-          </KakaoConsultLink>
-        </div>
+      {showDemoBanner ? (
+        <p
+          className="rounded-[10px] border border-line bg-ice px-3 py-2.5 text-[13px] font-medium text-ink"
+          data-testid="floor-lesson-demo-banner"
+          role="status"
+        >
+          {FLOOR_LESSON_DEMO_BANNER}
+        </p>
       ) : null}
+      {body}
     </section>
   );
 }

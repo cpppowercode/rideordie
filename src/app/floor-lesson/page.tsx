@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FloorLessonAvailability } from "@/components/floor-lesson/FloorLessonAvailability";
 import { FloorLessonResortTabs } from "@/components/floor-lesson/FloorLessonResortTabs";
 import {
-  fetchFloorLessonAvailability,
+  loadFloorLessonAvailability,
   parseFloorLessonResort,
   resortLabel,
 } from "@/lib/floor-lesson";
@@ -30,7 +30,7 @@ export default async function FloorLessonPage({
 }: FloorLessonPageProps) {
   const params = await searchParams;
   const resort = parseFloorLessonResort(params.resort);
-  const result = await fetchFloorLessonAvailability(resort);
+  const result = await loadFloorLessonAvailability(resort);
 
   return (
     <section className="bg-snow" data-testid="floor-lesson-page">
@@ -40,8 +40,7 @@ export default async function FloorLessonPage({
           바닥강습 빈자리
         </h1>
         <p className="mt-3 max-w-xl text-[16px] leading-7 text-muted">
-          {resortLabel(resort)} 기준, 날짜별 자리를 확인해요. 시각과 가격은
-          준비되는 대로 표시됩니다.
+          {resortLabel(resort)} 기준, 날짜별 빈자리만 확인해요.
         </p>
 
         <div className="mt-6">
