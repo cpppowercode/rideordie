@@ -44,9 +44,25 @@ const yongpyong = resortLandingBySlug("yongpyong");
 assert.ok(yongpyong);
 assert.equal(yongpyong.layout, "full");
 assert.ok(yongpyong.sections?.some((s) => s.priceTable));
-assert.equal(JSON.stringify(yongpyong).includes("용평은 패찰비가 없습니다"), false);
+assert.ok(JSON.stringify(yongpyong).includes("용평은 패찰비가 없습니다"));
 assert.equal(JSON.stringify(yongpyong).includes("허가"), false);
 assert.equal(JSON.stringify(yongpyong).includes("적법"), false);
+
+const high1 = resortLandingBySlug("high1");
+assert.ok(high1);
+assert.ok(
+  JSON.stringify(high1).includes(
+    "시간은 2·3·4시간 중에서 고릅니다. 공인 강사가 진행하고, 응급처치 교육을 이수했으며 강습보험이 적용됩니다."
+  )
+);
+assert.ok(JSON.stringify(high1).includes("하이원은 패찰비가 없습니다."));
+
+const welliRestore = resortLandingBySlug("welli-hilli");
+assert.ok(
+  JSON.stringify(welliRestore).includes(
+    "2·3·4시간 단위입니다. 강사는 공인 자격과 응급처치 교육을 갖추었고, 강습보험이 적용됩니다."
+  )
+);
 
 const vivaldi = resortLandingBySlug("vivaldi");
 const jisan = resortLandingBySlug("jisan");
