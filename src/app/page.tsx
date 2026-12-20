@@ -219,16 +219,16 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-24 mx-auto w-full max-w-3xl px-5 pb-20 md:pb-28">
-        <h2 className="text-[28px] font-semibold tracking-[-0.02em] md:text-[36px]">자주 묻는 질문</h2>
+      <section id="faq" className="scroll-mt-24 mx-auto w-full max-w-3xl px-5 pb-20 md:pb-28 break-keep">
+        <h2 className="break-keep text-[28px] font-semibold tracking-[-0.02em] md:text-[36px]">자주 묻는 질문</h2>
         <div className="mt-8 border-t border-line">
           {SITE_FAQ.map(({ q, a }) => (
             <details key={q} className="group border-b border-line py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-medium">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 break-keep text-[18px] font-medium">
                 {q}
                 <span className="text-2xl font-light text-muted transition-transform duration-150 group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 text-[16px] leading-7 text-muted">{a}</p>
+              <p className="mt-3 break-keep text-[16px] leading-7 text-muted">{a}</p>
             </details>
           ))}
         </div>

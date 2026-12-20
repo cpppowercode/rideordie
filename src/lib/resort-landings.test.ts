@@ -28,11 +28,12 @@ assert.equal(resortLandingBySlug("missing"), undefined);
 assert.equal(resortLandingBySlug("alpensia"), undefined);
 assert.equal(resortLandingBySlug("muju"), undefined);
 assert.equal(PRICE_TABLE.sale["1:1"][2], 140_000);
-assert.equal(SALE_PRICE_LABEL, "오픈 기념 할인");
+assert.equal(SALE_PRICE_LABEL, "오픈 특가");
 assert.ok(SALE_PRICE_COPY.includes("1:1 2시간 14만원"));
-assert.ok(SALE_PRICE_COPY.includes("오픈 기념 할인"));
+assert.ok(SALE_PRICE_COPY.includes("오픈 특가"));
 assert.equal(SALE_PRICE_COPY.includes("정가"), false);
 assert.equal(SALE_PRICE_COPY.includes("얼리버드"), false);
+assert.equal(SALE_PRICE_COPY.includes("오픈 기념 할인"), false);
 
 const landingBlob = JSON.stringify(RESORT_LANDINGS);
 assert.equal(landingBlob.includes("알펜시아"), false);
@@ -41,7 +42,11 @@ assert.equal(landingBlob.includes("정가"), false);
 
 const yongpyong = resortLandingBySlug("yongpyong");
 assert.ok(yongpyong);
-assert.equal(yongpyong.layout, "minimal");
+assert.equal(yongpyong.layout, "full");
+assert.ok(yongpyong.sections?.some((s) => s.priceTable));
+assert.equal(JSON.stringify(yongpyong).includes("용평은 패찰비가 없습니다"), false);
+assert.equal(JSON.stringify(yongpyong).includes("허가"), false);
+assert.equal(JSON.stringify(yongpyong).includes("적법"), false);
 
 const vivaldi = resortLandingBySlug("vivaldi");
 const jisan = resortLandingBySlug("jisan");
