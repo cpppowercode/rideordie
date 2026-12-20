@@ -1,5 +1,5 @@
 /**
- * 날짜별 강습 요금표 (단위: 원). 오픈 기념 할인 판매가.
+ * 날짜별 강습 요금표 (단위: 원). 오픈 특가 판매가.
  *
  * 모든 고객에게 항상 판매가(SALE_TABLE)가 청구됩니다.
  * LIST_TABLE은 표시용 취소선만(손님 문구에 '정가' 라벨 금지).
@@ -131,8 +131,8 @@ export function headlineCopy(): string {
   return `1:1 2시간 ${salePrice}만원`;
 }
 
-/** 메타·히어로용 오픈 기념 할인 대표 문구 */
+/** 메타·히어로용 오픈 특가 대표 문구 */
 export function earlyBirdFromCopy(): string {
   const salePrice = SALE_TABLE["1:1"][2] / 10000;
-  return `오픈 기념 할인 ${salePrice}만원부터`;
+  return `오픈 특가 ${salePrice}만원부터`;
 }

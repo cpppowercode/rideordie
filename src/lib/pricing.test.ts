@@ -35,7 +35,7 @@ assert.deepEqual(saleTable()["2:1"], { 2: 180000, 3: 270000, 4: 360000 });
 assert.deepEqual(listTable()["1:1"], { 2: 150000, 3: 240000, 4: 290000 });
 
 assert.equal(headlineCopy(), "1:1 2시간 14만원");
-assert.equal(earlyBirdFromCopy(), "오픈 기념 할인 14만원부터");
+assert.equal(earlyBirdFromCopy(), "오픈 특가 14만원부터");
 
 // 기본(오픈일 미설정) → 즉시 오픈. 오늘·11/27~29 포함.
 assert.equal(isLessonScheduleOpen("2026-11-23", S), true);
