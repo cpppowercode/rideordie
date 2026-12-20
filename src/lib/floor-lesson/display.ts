@@ -1,7 +1,9 @@
 import { todayYmd } from "@/lib/booking";
+import { formatLessonHour } from "@/lib/hours";
 import type {
   FloorLessonDay,
   FloorLessonDayStatus,
+  FloorLessonHourSlot,
   FloorLessonPrices,
   FloorLessonResortKey,
   FloorLessonSlot,
@@ -80,10 +82,38 @@ export function formatFloorLessonDate(ymd: string): string {
 }
 
 export function formatFloorLessonSlot(
-  slot: FloorLessonSlot | null | undefined,
+  slot: FloorLessonSlot | FloorLessonHourSlot | null | undefined,
 ): string | null {
   if (!slot || !slot.start || !slot.end) return null;
   return `${slot.start} ~ ${slot.end}`;
+}
+
+/** 스키장 오픈~마감(포함 종료)을 1시간 단위로 나눈 시각 목록(데모·검증용). */
+export function buildHourSlotsFromOpenClose(
+  openHour: number,
+  closeHour: number,
+  statusForIndex: (index: number) => FloorLessonDayStatus,
+): FloorLessonHourSlot[] {
+  if (!Number.isFinite(openHour) || !Number.isFinite(closeHour)) return [];
+  if (closeHour - openHour < 1) return [];
+  const slots: FloorLessonHourSlot[] = [];
+  let index = 0;
+  for (let start = openHour; start + 1 <= closeHour + 1e-9; start += 1) {
+    slots.push({
+      start: formatLessonHour(start),
+      end: formatLessonHour(start + 1),
+      status: statusForIndex(index),
+    });
+    index += 1;
+  }
+  return slots;
+}
+
+/** slots 없거나 비어 있어도 화면이 깨지지 않게 빈 배열로 둔다. */
+export function dayHourSlots(
+  day: FloorLessonDay | null | undefined,
+): FloorLessonHourSlot[] {
+  return Array.isArray(day?.slots) ? day!.slots : [];
 }
 
 export function formatFloorLessonPrice(value: number | null): string {

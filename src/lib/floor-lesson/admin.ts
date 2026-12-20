@@ -10,6 +10,7 @@ import type {
   FloorLessonAvailabilityResult,
   FloorLessonDay,
   FloorLessonDayStatus,
+  FloorLessonHourSlot,
   FloorLessonPrices,
   FloorLessonResortKey,
   FloorLessonSlot,
@@ -99,6 +100,22 @@ function parsePrices(raw: unknown): FloorLessonPrices {
   };
 }
 
+function parseHourSlots(raw: unknown): FloorLessonHourSlot[] {
+  if (!Array.isArray(raw)) return [];
+  const slots: FloorLessonHourSlot[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== "object") continue;
+    const start = (row as { start?: unknown }).start;
+    const end = (row as { end?: unknown }).end;
+    const status = (row as { status?: unknown }).status;
+    if (typeof start !== "string" || !start) continue;
+    if (typeof end !== "string" || !end) continue;
+    if (!isStatus(status)) continue;
+    slots.push({ start, end, status });
+  }
+  return slots;
+}
+
 function parseDays(raw: unknown): FloorLessonDay[] {
   if (!Array.isArray(raw)) return [];
   const days: FloorLessonDay[] = [];
@@ -107,7 +124,9 @@ function parseDays(raw: unknown): FloorLessonDay[] {
     const date = (row as { date?: unknown }).date;
     const status = (row as { status?: unknown }).status;
     if (typeof date !== "string" || !isStatus(status)) continue;
-    days.push({ date, status });
+    // slots 필드가 없거나 깨져도 날짜 요약만으로 표시 가능
+    const slots = parseHourSlots((row as { slots?: unknown }).slots);
+    days.push({ date, status, slots });
   }
   return days;
 }

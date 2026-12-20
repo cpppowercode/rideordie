@@ -10,9 +10,17 @@ export const FLOOR_LESSON_STATUSES = [
 ] as const;
 export type FloorLessonDayStatus = (typeof FLOOR_LESSON_STATUSES)[number];
 
+/** 최상위 단일 시각(레거시). null 일 수 있음. */
 export type FloorLessonSlot = {
   start: string;
   end: string;
+};
+
+/** 날짜 안 1시간 단위 시간대. */
+export type FloorLessonHourSlot = {
+  start: string;
+  end: string;
+  status: FloorLessonDayStatus;
 };
 
 export type FloorLessonPrices = {
@@ -23,7 +31,10 @@ export type FloorLessonPrices = {
 
 export type FloorLessonDay = {
   date: string;
+  /** 날짜 요약 상태 */
   status: FloorLessonDayStatus;
+  /** 오픈~마감 1시간 단위. 없으면 빈 배열로 정규화 */
+  slots: FloorLessonHourSlot[];
 };
 
 export type FloorLessonAvailability = {

@@ -40,7 +40,7 @@ export default async function FloorLessonPage({
           바닥강습 빈자리
         </h1>
         <p className="mt-3 max-w-xl text-[16px] leading-7 text-muted">
-          {resortLabel(resort)} 기준, 날짜별 빈자리만 확인해요.
+          {resortLabel(resort)} 기준, 날짜를 열면 시간대별 빈자리를 볼 수 있어요.
         </p>
 
         <div className="mt-6">
