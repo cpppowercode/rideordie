@@ -25,16 +25,17 @@ async function main() {
 
   // --- honeypot ---
   {
-    const blocked = await checkBotGuard({ honeypot: "http://spam.example" }, { env: {} });
+    const emptyEnv = { NODE_ENV: "test" } as NodeJS.ProcessEnv;
+    const blocked = await checkBotGuard({ honeypot: "http://spam.example" }, { env: emptyEnv });
     assert.equal(blocked.ok, false);
-    const ok = await checkBotGuard({ honeypot: "" }, { env: {} });
+    const ok = await checkBotGuard({ honeypot: "" }, { env: emptyEnv });
     assert.equal(ok.ok, true);
     if (ok.ok) assert.equal(ok.turnstile, "skipped");
   }
 
   // --- turnstile off without env ---
   {
-    const r = await checkBotGuard({ turnstileToken: "" }, { env: {} });
+    const r = await checkBotGuard({ turnstileToken: "" }, { env: { NODE_ENV: "test" } as NodeJS.ProcessEnv });
     assert.equal(r.ok, true);
   }
 
@@ -42,7 +43,13 @@ async function main() {
   {
     const r = await checkBotGuard(
       { turnstileToken: "" },
-      { env: { TURNSTILE_SECRET_KEY: "sec", NEXT_PUBLIC_TURNSTILE_SITE_KEY: "site" } },
+      {
+        env: {
+          NODE_ENV: "test",
+          TURNSTILE_SECRET_KEY: "sec",
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: "site",
+        } as NodeJS.ProcessEnv,
+      },
     );
     assert.equal(r.ok, false);
   }
