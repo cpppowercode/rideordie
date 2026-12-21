@@ -14,6 +14,7 @@ import type {
   FloorLessonPrices,
   FloorLessonResortKey,
   FloorLessonSlot,
+  FloorLessonDuration,
 } from "./types";
 import { FLOOR_LESSON_STATUSES } from "./types";
 
@@ -59,12 +60,15 @@ export function floorLessonAvailabilityUrl(
   from: string,
   to: string,
   baseUrl: string = resolveFloorLessonAdminBaseUrl(),
+  duration: FloorLessonDuration = 2,
 ): string {
   const url = new URL(`${baseUrl.replace(/\/$/, "")}${FLOOR_LESSON_PATH}`);
   url.searchParams.set("resort", resort);
   url.searchParams.set("from", from);
   url.searchParams.set("to", to);
   url.searchParams.set("tenantId", ADMIN_TENANT_ID);
+  // 강습 시간(2|3|4)을 URL에 넣어 길이별로 캐시가 따로 잡히게 한다.
+  url.searchParams.set("duration", String(duration));
   return url.toString();
 }
 
@@ -192,6 +196,8 @@ export type FetchFloorLessonOptions = {
   baseUrl?: string;
   vercelEnv?: string;
   fetchImpl?: typeof fetch;
+  /** 강습 시간(2|3|4). 기본 2 */
+  duration?: FloorLessonDuration;
 };
 
 /**
@@ -209,7 +215,13 @@ export async function fetchFloorLessonAvailability(
   }
 
   const { from, to } = floorLessonDateRange(options.now);
-  const url = floorLessonAvailabilityUrl(resort, from, to, baseUrl);
+  const url = floorLessonAvailabilityUrl(
+    resort,
+    from,
+    to,
+    baseUrl,
+    options.duration ?? 2,
+  );
   const fetchImpl = options.fetchImpl ?? fetch;
 
   try {
@@ -246,7 +258,11 @@ export async function loadFloorLessonAvailability(
   if (isFloorLessonPreviewEnv(options.vercelEnv)) {
     return {
       ok: true,
-      data: buildFloorLessonDemoAvailability(resort, options.now),
+      data: buildFloorLessonDemoAvailability(
+        resort,
+        options.now,
+        options.duration ?? 2,
+      ),
       source: "demo",
     };
   }

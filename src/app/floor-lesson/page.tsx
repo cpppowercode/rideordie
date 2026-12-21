@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { FloorLessonAvailability } from "@/components/floor-lesson/FloorLessonAvailability";
 import { FloorLessonResortTabs } from "@/components/floor-lesson/FloorLessonResortTabs";
+import { FloorLessonDurationTabs } from "@/components/floor-lesson/FloorLessonDurationTabs";
 import {
   loadFloorLessonAvailability,
+  parseFloorLessonDuration,
   parseFloorLessonResort,
   resortLabel,
 } from "@/lib/floor-lesson";
@@ -19,13 +21,17 @@ export const metadata: Metadata = pageMetadata({
 });
 
 type PageProps = {
-  searchParams: Promise<{ resort?: string | string[] }>;
+  searchParams: Promise<{
+    resort?: string | string[];
+    duration?: string | string[];
+  }>;
 };
 
 export default async function FloorLessonPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const resort = parseFloorLessonResort(params.resort, "high1");
-  const result = await loadFloorLessonAvailability(resort);
+  const duration = parseFloorLessonDuration(params.duration);
+  const result = await loadFloorLessonAvailability(resort, { duration });
 
   return (
     <main>
@@ -36,13 +42,17 @@ export default async function FloorLessonPage({ searchParams }: PageProps) {
               강습 예약 현황
             </h1>
             <p className="text-[14px] leading-relaxed text-muted">
-              {resortLabel(resort)} 날짜를 누르면 시간대별 남은 자리를 확인할 수
-              있어요.
+              {resortLabel(resort)} {duration}시간 강습 기준이에요. 날짜를 누르면
+              시간대별 남은 자리를 확인할 수 있어요.
             </p>
           </div>
 
           <div className="mt-6">
-            <FloorLessonResortTabs active={resort} />
+            <FloorLessonResortTabs active={resort} duration={duration} />
+          </div>
+
+          <div className="mt-3">
+            <FloorLessonDurationTabs resort={resort} active={duration} />
           </div>
 
           <div className="mt-5">

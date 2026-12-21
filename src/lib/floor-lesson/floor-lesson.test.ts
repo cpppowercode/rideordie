@@ -25,6 +25,7 @@ import {
   floorLessonAvailabilityUrl,
   floorLessonDateRange,
   floorLessonPath,
+  parseFloorLessonDuration,
   formatFloorLessonDate,
   formatFloorLessonPrice,
   formatFloorLessonPrices,
@@ -266,7 +267,7 @@ async function main() {
 
     const ypDemo = buildFloorLessonDemoAvailability("yongpyong");
     assert.equal(ypDemo.durationMinutes, 120);
-    assert.equal(ypDemo.days[0]!.slots.length, 11);
+    assert.equal(ypDemo.days[0]!.slots.length, 10);
     const statuses = new Set(ypDemo.days.map((d) => d.status));
     assert.ok(statuses.has("available"));
     assert.ok(statuses.has("almost_full"));
@@ -326,6 +327,7 @@ async function main() {
       "src/app/floor-lesson/page.tsx",
       "src/components/floor-lesson/FloorLessonAvailability.tsx",
       "src/components/floor-lesson/FloorLessonResortTabs.tsx",
+      "src/components/floor-lesson/FloorLessonDurationTabs.tsx",
     ];
     const forbidden = [
       "KakaoConsultLink",
@@ -369,6 +371,71 @@ async function main() {
     assert.ok(availabilitySrc.includes("floor-lesson-calendar"));
     assert.ok(availabilitySrc.includes("slotAvailabilityLabel"));
     assert.ok(!availabilitySrc.includes("prices"));
+  }
+
+  // --- 정설 겹침 없음 + 강습 시간 2·3·4시간 (예시 데이터·요청 URL) ---
+  {
+    const clock = (c: string) => {
+      const [h, m] = c.split(":").map(Number);
+      return h + m / 60;
+    };
+    const expected: Record<string, number> = {
+      "high1-2": 9, "high1-3": 7, "high1-4": 5,
+      "yongpyong-2": 10, "yongpyong-3": 8, "yongpyong-4": 6,
+    };
+    for (const resort of ["high1", "yongpyong"] as const) {
+      for (const dur of [2, 3, 4] as const) {
+        const demo = buildFloorLessonDemoAvailability(resort, new Date("2026-12-21T03:00:00Z"), dur);
+        assert.equal(demo.durationMinutes, dur * 60);
+        for (const day of demo.days) {
+          assert.equal(day.slots.length, expected[resort + "-" + dur], resort + " " + dur);
+          for (const slot of day.slots) {
+            const st = clock(slot.start);
+            const en = clock(slot.end);
+            assert.equal(en - st, dur);
+            assert.ok(!(st < 18 && en > 16), resort + " " + dur + " " + slot.start);
+            assert.ok(en <= (resort === "high1" ? 22 : 23));
+          }
+        }
+      }
+    }
+    assert.equal(parseFloorLessonDuration(undefined), 2);
+    assert.equal(parseFloorLessonDuration("3"), 3);
+    assert.equal(parseFloorLessonDuration("4"), 4);
+    assert.equal(parseFloorLessonDuration("9"), 2);
+    assert.equal(floorLessonPath("yongpyong", 4), "/floor-lesson?resort=yongpyong&duration=4");
+    assert.equal(floorLessonPath("high1", 2), "/floor-lesson?resort=high1");
+
+    const seen: string[] = [];
+    for (const dur of [2, 3, 4] as const) {
+      await fetchFloorLessonAvailability("yongpyong", {
+        vercelEnv: "production",
+        duration: dur,
+        fetchImpl: async (input) => {
+          seen.push(String(input));
+          return new Response(JSON.stringify({ resort: "yongpyong", enabled: true, durationMinutes: dur * 60, slot: null, prices: {}, days: [] }), { status: 200 });
+        },
+      });
+    }
+    assert.equal(new Set(seen).size, 3);
+    seen.forEach((u, i) => assert.ok(u.includes("duration=" + (i + 2)), u));
+
+    const fb = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "preview",
+      duration: 3,
+      fetchImpl: async () => new Response("x", { status: 500 }),
+    });
+    assert.ok(fb.ok && fb.source === "demo" && fb.data.durationMinutes === 180);
+    const prod = await loadFloorLessonAvailability("high1", {
+      vercelEnv: "production",
+      duration: 3,
+      fetchImpl: async () => new Response("x", { status: 500 }),
+    });
+    assert.equal(prod.ok, false);
+
+    const page = readUiSource("src/app/floor-lesson/page.tsx");
+    assert.ok(page.includes("FloorLessonDurationTabs"));
+    assert.ok(page.includes("{ duration }"));
   }
 
   console.log("floor-lesson tests passed");

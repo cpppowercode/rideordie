@@ -2,14 +2,19 @@ import Link from "next/link";
 import {
   FLOOR_LESSON_RESORTS,
   floorLessonPath,
+  type FloorLessonDuration,
   type FloorLessonResortKey,
 } from "@/lib/floor-lesson";
 
 type FloorLessonResortTabsProps = {
   active: FloorLessonResortKey;
+  duration?: FloorLessonDuration;
 };
 
-export function FloorLessonResortTabs({ active }: FloorLessonResortTabsProps) {
+export function FloorLessonResortTabs({
+  active,
+  duration = 2,
+}: FloorLessonResortTabsProps) {
   return (
     <div
       className="flex gap-2"
@@ -22,7 +27,7 @@ export function FloorLessonResortTabs({ active }: FloorLessonResortTabsProps) {
         return (
           <Link
             key={resort.key}
-            href={floorLessonPath(resort.key)}
+            href={floorLessonPath(resort.key, duration)}
             role="tab"
             aria-selected={selected}
             data-testid={`floor-lesson-tab-${resort.key}`}

@@ -26,6 +26,9 @@ export {
   extractAvailableMonths,
   floorLessonDateRange,
   floorLessonPath,
+  parseFloorLessonDuration,
+  FLOOR_LESSON_GROOMING,
+  FLOOR_LESSON_HOURS,
   formatFloorLessonDate,
   formatFloorLessonPrice,
   formatFloorLessonPrices,
@@ -49,4 +52,5 @@ export type {
   FloorLessonResortKey,
   FloorLessonSlot,
 } from "./types";
-export { FLOOR_LESSON_RESORT_KEYS, FLOOR_LESSON_STATUSES } from "./types";
+export { FLOOR_LESSON_DURATIONS, FLOOR_LESSON_RESORT_KEYS, FLOOR_LESSON_STATUSES } from "./types";
+export type { FloorLessonDuration } from "./types";

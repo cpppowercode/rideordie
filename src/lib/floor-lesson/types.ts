@@ -1,5 +1,8 @@
 /** 강습 예약 현황(남은자리 달력) 공개 API 스키마 (어드민 /api/public/floor-lesson/availability). */
 
+export const FLOOR_LESSON_DURATIONS = [2, 3, 4] as const;
+export type FloorLessonDuration = (typeof FLOOR_LESSON_DURATIONS)[number];
+
 export const FLOOR_LESSON_RESORT_KEYS = ["high1", "yongpyong"] as const;
 export type FloorLessonResortKey = (typeof FLOOR_LESSON_RESORT_KEYS)[number];
 

@@ -8,7 +8,27 @@ import type {
   FloorLessonResortKey,
   FloorLessonSlot,
 } from "./types";
-import { FLOOR_LESSON_RESORT_KEYS } from "./types";
+import { FLOOR_LESSON_DURATIONS, FLOOR_LESSON_RESORT_KEYS, type FloorLessonDuration } from "./types";
+
+/**
+ * 스키장별 정설 구간(어드민 남은자리 API와 동일).
+ * 하이원 16:00~18:00, 용평 16:00~18:00. 근거가 엇갈려 더 넓은 16:00 시작으로 맞춘다.
+ */
+export const FLOOR_LESSON_GROOMING: Record<
+  FloorLessonResortKey,
+  Array<{ startHour: number; endHour: number }>
+> = {
+  high1: [{ startHour: 16, endHour: 18 }],
+  yongpyong: [{ startHour: 16, endHour: 18 }],
+};
+
+export const FLOOR_LESSON_HOURS: Record<
+  FloorLessonResortKey,
+  { openHour: number; closeHour: number }
+> = {
+  high1: { openHour: 9, closeHour: 22 },
+  yongpyong: { openHour: 8.5, closeHour: 23 },
+};
 
 /** 조회 일수(오늘 포함). 어드민 최대 62일 이내. */
 export const FLOOR_LESSON_WINDOW_DAYS = 45;
@@ -257,6 +277,22 @@ export function buildCalendarMonthGrid(
   return cells;
 }
 
-export function floorLessonPath(resort: FloorLessonResortKey): string {
-  return `/floor-lesson?resort=${resort}`;
+export function floorLessonPath(
+  resort: FloorLessonResortKey,
+  duration: FloorLessonDuration = 2,
+): string {
+  return duration === 2
+    ? `/floor-lesson?resort=${resort}`
+    : `/floor-lesson?resort=${resort}&duration=${duration}`;
+}
+
+/** 쿼리 값 → 강습 시간(2|3|4). 없거나 잘못된 값은 기본 2시간. */
+export function parseFloorLessonDuration(
+  value: string | string[] | undefined,
+): FloorLessonDuration {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const n = Number(String(raw ?? "").trim());
+  return (FLOOR_LESSON_DURATIONS as readonly number[]).includes(n)
+    ? (n as FloorLessonDuration)
+    : 2;
 }

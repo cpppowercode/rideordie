@@ -1,4 +1,6 @@
 import {
+  FLOOR_LESSON_GROOMING,
+  FLOOR_LESSON_HOURS,
   addDaysYmd,
   buildHourSlotsFromOpenClose,
   floorLessonDateRange,
@@ -7,6 +9,7 @@ import type {
   FloorLessonAvailability,
   FloorLessonDay,
   FloorLessonDayStatus,
+  FloorLessonDuration,
   FloorLessonResortKey,
 } from "./types";
 
@@ -31,13 +34,18 @@ const YONGPYONG_DAY_CYCLE: FloorLessonDayStatus[] = [
 ];
 
 /**
- * 미리보기 폴백용 예시. 운영(VERCEL_ENV=production)에서는 호출하지 않는다.
+ * 미리보기 폴백용 예시. 미리보기(VERCEL_ENV=preview)에서 어드민 조회가 실패했을 때만 쓴다.
+ * 실제 계산과 같이 고른 강습 시간(2|3|4) 칸을 1시간 간격 시작으로 만들고,
+ * 정설 시간(16:00~18:00)과 겹치는 칸·운영 종료를 넘는 칸은 넣지 않는다.
  */
 export function buildFloorLessonDemoAvailability(
   resort: FloorLessonResortKey,
   now: Date = new Date(),
+  duration: FloorLessonDuration = 2,
 ): FloorLessonAvailability {
   const { from, to } = floorLessonDateRange(now);
+  const { openHour, closeHour } = FLOOR_LESSON_HOURS[resort];
+  const blocked = FLOOR_LESSON_GROOMING[resort];
   const days: FloorLessonDay[] = [];
   let cursor = from;
   let dayIndex = 0;
@@ -46,31 +54,26 @@ export function buildFloorLessonDemoAvailability(
     if (resort === "high1") {
       const dayStatus = HIGH1_DAY_CYCLE[dayIndex % HIGH1_DAY_CYCLE.length]!;
       const slots = buildHourSlotsFromOpenClose(
-        9,
-        22,
+        openHour,
+        closeHour,
         (slotIndex) =>
           dayStatus === "almost_full" && slotIndex % 3 === 0
             ? "almost_full"
             : "available",
         {
-          durationHours: 2,
+          durationHours: duration,
           stepHours: 1,
-          blocked: [{ startHour: 16, endHour: 18 }],
+          blocked,
           teamsForStatus: (st) => (st === "almost_full" ? 1 : 2),
         },
       );
-      days.push({
-        date: cursor,
-        status: dayStatus,
-        maxAvailableTeams: 2,
-        slots,
-      });
+      days.push({ date: cursor, status: dayStatus, maxAvailableTeams: 2, slots });
     } else {
       const dayStatus =
         YONGPYONG_DAY_CYCLE[dayIndex % YONGPYONG_DAY_CYCLE.length]!;
       const slots = buildHourSlotsFromOpenClose(
-        8.5,
-        23,
+        openHour,
+        closeHour,
         (slotIndex) => {
           if (dayStatus === "closed") return "closed";
           if (dayStatus === "almost_full") {
@@ -83,9 +86,9 @@ export function buildFloorLessonDemoAvailability(
           return "available";
         },
         {
-          durationHours: 2,
+          durationHours: duration,
           stepHours: 1,
-          blocked: [{ startHour: 16.5, endHour: 18 }],
+          blocked,
           teamsForStatus: (st, idx) =>
             st === "closed" ? 0 : st === "almost_full" ? 1 : 2 + (idx % 3),
         },
@@ -94,12 +97,7 @@ export function buildFloorLessonDemoAvailability(
         (m, s) => Math.max(m, s.availableTeams ?? 0),
         0,
       );
-      days.push({
-        date: cursor,
-        status: dayStatus,
-        maxAvailableTeams,
-        slots,
-      });
+      days.push({ date: cursor, status: dayStatus, maxAvailableTeams, slots });
     }
     cursor = addDaysYmd(cursor, 1);
     dayIndex += 1;
@@ -108,7 +106,7 @@ export function buildFloorLessonDemoAvailability(
   return {
     resort,
     enabled: true,
-    durationMinutes: 120,
+    durationMinutes: duration * 60,
     slot: null,
     prices: { "1:1": null, "2:1": null, "3:1": null },
     days,
