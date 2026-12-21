@@ -14,6 +14,7 @@ import type {
   FloorLessonPrices,
   FloorLessonResortKey,
   FloorLessonSlot,
+  FloorLessonDuration,
 } from "./types";
 import { FLOOR_LESSON_STATUSES } from "./types";
 
@@ -22,10 +23,10 @@ export const FLOOR_LESSON_REVALIDATE_SECONDS = 120;
 
 /**
  * 홈페이지 Vercel 미리보기에서만 쓰는 어드민 PR 미리보기 origin.
- * 새 env 없이 코드 상수로 고정(어드민 PR #215 미리보기).
+ * 새 env 없이 코드 상수로 고정(어드민 PR #227 미리보기).
  */
 export const FLOOR_LESSON_PREVIEW_ADMIN_ORIGIN =
-  "https://admin-git-cursor-floor-lesson-availability-50cc-dj-s-projects22.vercel.app";
+  "https://admin-git-feat-lesson-availability-calendar-dj-s-projects22.vercel.app";
 
 const FLOOR_LESSON_PATH = "/api/public/floor-lesson/availability";
 
@@ -59,12 +60,15 @@ export function floorLessonAvailabilityUrl(
   from: string,
   to: string,
   baseUrl: string = resolveFloorLessonAdminBaseUrl(),
+  duration: FloorLessonDuration = 2,
 ): string {
   const url = new URL(`${baseUrl.replace(/\/$/, "")}${FLOOR_LESSON_PATH}`);
   url.searchParams.set("resort", resort);
   url.searchParams.set("from", from);
   url.searchParams.set("to", to);
   url.searchParams.set("tenantId", ADMIN_TENANT_ID);
+  // 강습 시간(2|3|4)을 URL에 넣어 길이별로 캐시가 따로 잡히게 한다.
+  url.searchParams.set("duration", String(duration));
   return url.toString();
 }
 
@@ -88,11 +92,20 @@ function parseSlot(raw: unknown): FloorLessonSlot | null {
 function parsePrice(value: unknown): number | null {
   if (value == null) return null;
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  return value;
+  if (value < 0) return null;
+  return Math.round(value);
+}
+
+function parseNonNegInt(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    return undefined;
+  }
+  return Math.floor(value);
 }
 
 function parsePrices(raw: unknown): FloorLessonPrices {
-  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const obj =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
     "1:1": parsePrice(obj["1:1"]),
     "2:1": parsePrice(obj["2:1"]),
@@ -111,7 +124,14 @@ function parseHourSlots(raw: unknown): FloorLessonHourSlot[] {
     if (typeof start !== "string" || !start) continue;
     if (typeof end !== "string" || !end) continue;
     if (!isStatus(status)) continue;
-    slots.push({ start, end, status });
+    const availableTeams = parseNonNegInt(
+      (row as { availableTeams?: unknown }).availableTeams,
+    );
+    slots.push(
+      availableTeams !== undefined
+        ? { start, end, status, availableTeams }
+        : { start, end, status },
+    );
   }
   return slots;
 }
@@ -123,10 +143,19 @@ function parseDays(raw: unknown): FloorLessonDay[] {
     if (!row || typeof row !== "object") continue;
     const date = (row as { date?: unknown }).date;
     const status = (row as { status?: unknown }).status;
-    if (typeof date !== "string" || !isStatus(status)) continue;
-    // slots 필드가 없거나 깨져도 날짜 요약만으로 표시 가능
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      continue;
+    }
+    if (!isStatus(status)) continue;
     const slots = parseHourSlots((row as { slots?: unknown }).slots);
-    days.push({ date, status, slots });
+    const maxAvailableTeams = parseNonNegInt(
+      (row as { maxAvailableTeams?: unknown }).maxAvailableTeams,
+    );
+    days.push(
+      maxAvailableTeams !== undefined
+        ? { date, status, maxAvailableTeams, slots }
+        : { date, status, slots },
+    );
   }
   return days;
 }
@@ -152,9 +181,10 @@ export function normalizeFloorLessonAvailability(
     enabled: data.enabled === true,
     durationMinutes:
       typeof data.durationMinutes === "number" &&
-      Number.isFinite(data.durationMinutes)
-        ? data.durationMinutes
-        : 60,
+      Number.isFinite(data.durationMinutes) &&
+      data.durationMinutes > 0
+        ? Math.round(data.durationMinutes)
+        : 120,
     slot: parseSlot(data.slot),
     prices: parsePrices(data.prices),
     days: parseDays(data.days),
@@ -162,94 +192,92 @@ export function normalizeFloorLessonAvailability(
 }
 
 export type FetchFloorLessonOptions = {
-  from?: string;
-  to?: string;
   now?: Date;
-  fetchImpl?: typeof fetch;
-  /** 테스트·명시 주입용. 기본은 process.env.VERCEL_ENV */
-  vercelEnv?: string;
-  /** 테스트용 베이스 URL 덮어쓰기 */
   baseUrl?: string;
+  vercelEnv?: string;
+  fetchImpl?: typeof fetch;
+  /** 강습 시간(2|3|4). 기본 2 */
+  duration?: FloorLessonDuration;
 };
 
 /**
- * 어드민 공개 빈자리 API.
- * 404·네트워크·파싱 실패는 unavailable 로 돌려 화면이 깨지지 않게 한다.
- * ADMIN_API_TOKEN·ADMIN_RESERVATIONS_URL(베이스 파생)·ADMIN_TENANT_ID 만 사용.
- * preview 에서는 어드민 PR 미리보기 origin 을 쓴다.
+ * 어드민 강습 예약 현황 조회.
+ * Next.js 서버 캐시(revalidate=120초)로 어드민 부하를 줄인다.
  */
 export async function fetchFloorLessonAvailability(
   resort: FloorLessonResortKey,
-  options?: FetchFloorLessonOptions,
+  options: FetchFloorLessonOptions = {},
 ): Promise<FloorLessonAvailabilityResult> {
-  const range = floorLessonDateRange(options?.now);
-  const from = options?.from ?? range.from;
-  const to = options?.to ?? range.to;
-  const fetchImpl = options?.fetchImpl ?? fetch;
-  const vercelEnv = options?.vercelEnv ?? process.env.VERCEL_ENV;
   const baseUrl =
-    options?.baseUrl ?? resolveFloorLessonAdminBaseUrl(vercelEnv);
-  const url = floorLessonAvailabilityUrl(resort, from, to, baseUrl);
-
-  let response: Response;
-  try {
-    response = await fetchImpl(url, {
-      method: "GET",
-      headers: adminHeaders(),
-      next: { revalidate: FLOOR_LESSON_REVALIDATE_SECONDS },
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    return { ok: false, unavailable: true, status: 0 };
+    options.baseUrl ?? resolveFloorLessonAdminBaseUrl(options.vercelEnv);
+  if (!baseUrl) {
+    return { ok: false, reason: "unconfigured" };
   }
 
-  if (
-    response.status === 404 ||
-    response.status === 401 ||
-    response.status === 403 ||
-    response.status === 501 ||
-    response.status === 502 ||
-    response.status === 503
-  ) {
-    return { ok: false, unavailable: true, status: response.status };
-  }
+  const { from, to } = floorLessonDateRange(options.now);
+  const url = floorLessonAvailabilityUrl(
+    resort,
+    from,
+    to,
+    baseUrl,
+    options.duration ?? 2,
+  );
+  const fetchImpl = options.fetchImpl ?? fetch;
 
-  if (!response.ok) {
-    return { ok: false, unavailable: true, status: response.status };
-  }
+  const attempt = async (): Promise<FloorLessonAvailabilityResult | "retry"> => {
+    try {
+      const res = await fetchImpl(url, {
+        headers: adminHeaders(),
+        next: { revalidate: FLOOR_LESSON_REVALIDATE_SECONDS },
+      } as RequestInit);
 
-  const parsed = await response.json().catch(() => null);
-  const data = normalizeFloorLessonAvailability(parsed, resort);
-  if (!data) {
-    return { ok: false, unavailable: true, status: response.status };
-  }
+      // 어드민이 설정을 읽지 못해 503 을 주면 한 번 더 시도한다.
+      if (res.status >= 500) {
+        return "retry";
+      }
+      if (!res.ok) {
+        return { ok: false, reason: "unavailable" };
+      }
 
-  return { ok: true, data, source: "admin" };
+      const json = await res.json();
+      const data = normalizeFloorLessonAvailability(json, resort);
+      if (!data) {
+        return { ok: false, reason: "unavailable" };
+      }
+      return { ok: true, data, source: "admin" };
+    } catch {
+      return "retry";
+    }
+  };
+
+  const first = await attempt();
+  if (first !== "retry") return first;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const second = await attempt();
+  if (second !== "retry") return second;
+  return { ok: false, reason: "unavailable" };
 }
 
 /**
- * 페이지·임베드용. preview 에서만 어드민 실패 시 예시 데이터 폴백.
- * production·그 외에서는 예시 데이터를 절대 쓰지 않는다.
+ * 페이지 로더: 어드민 API를 먼저 부르고, 실패 시 미리보기(VERCEL_ENV=preview)에서만
+ * 예시 데이터로 폴백한다. 운영(production)에서는 실패 시 그대로 unavailable을 돌려준다.
  */
 export async function loadFloorLessonAvailability(
   resort: FloorLessonResortKey,
-  options?: FetchFloorLessonOptions,
+  options: FetchFloorLessonOptions = {},
 ): Promise<FloorLessonAvailabilityResult> {
-  const vercelEnv = options?.vercelEnv ?? process.env.VERCEL_ENV;
-  const result = await fetchFloorLessonAvailability(resort, {
-    ...options,
-    vercelEnv,
-  });
-
-  if (result.ok) return result;
-
-  if (isFloorLessonPreviewEnv(vercelEnv)) {
+  const live = await fetchFloorLessonAvailability(resort, options);
+  if (live.ok) return live;
+  if (isFloorLessonPreviewEnv(options.vercelEnv)) {
     return {
       ok: true,
-      data: buildFloorLessonDemoAvailability(resort, options?.now),
+      data: buildFloorLessonDemoAvailability(
+        resort,
+        options.now,
+        options.duration ?? 2,
+      ),
       source: "demo",
     };
   }
-
-  return result;
+  return live;
 }
