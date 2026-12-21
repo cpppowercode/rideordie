@@ -438,6 +438,38 @@ async function main() {
     assert.ok(page.includes("{ duration }"));
   }
 
+
+  // --- 어드민 설정 조회 실패(503): 한 번 더 시도, 그래도 실패면 '잠시 후 다시 확인' ---
+  {
+    let n = 0;
+    const recovered = await loadFloorLessonAvailability("yongpyong", {
+      vercelEnv: "production",
+      fetchImpl: async () => {
+        n += 1;
+        if (n === 1) return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 503 });
+        return new Response(JSON.stringify({ resort: "yongpyong", enabled: true, durationMinutes: 120, slot: null, prices: {}, days: [] }), { status: 200 });
+      },
+    });
+    assert.equal(n, 2);
+    assert.ok(recovered.ok && recovered.source === "admin" && recovered.data.enabled === true);
+
+    let m = 0;
+    const failed = await loadFloorLessonAvailability("yongpyong", {
+      vercelEnv: "production",
+      fetchImpl: async () => {
+        m += 1;
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 503 });
+      },
+    });
+    assert.equal(m, 2);
+    assert.equal(failed.ok, false);
+
+    const ui = readUiSource("src/components/floor-lesson/FloorLessonAvailability.tsx");
+    assert.ok(ui.includes("FLOOR_LESSON_UNAVAILABLE_MESSAGE"));
+    const display = readUiSource("src/lib/floor-lesson/display.ts");
+    assert.ok(display.includes('"잠시 후 다시 확인해 주세요."'));
+  }
+
   console.log("floor-lesson tests passed");
 }
 

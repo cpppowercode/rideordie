@@ -224,25 +224,38 @@ export async function fetchFloorLessonAvailability(
   );
   const fetchImpl = options.fetchImpl ?? fetch;
 
-  try {
-    const res = await fetchImpl(url, {
-      headers: adminHeaders(),
-      next: { revalidate: FLOOR_LESSON_REVALIDATE_SECONDS },
-    } as RequestInit);
+  const attempt = async (): Promise<FloorLessonAvailabilityResult | "retry"> => {
+    try {
+      const res = await fetchImpl(url, {
+        headers: adminHeaders(),
+        next: { revalidate: FLOOR_LESSON_REVALIDATE_SECONDS },
+      } as RequestInit);
 
-    if (!res.ok) {
-      return { ok: false, reason: "unavailable" };
-    }
+      // 어드민이 설정을 읽지 못해 503 을 주면 한 번 더 시도한다.
+      if (res.status >= 500) {
+        return "retry";
+      }
+      if (!res.ok) {
+        return { ok: false, reason: "unavailable" };
+      }
 
-    const json = await res.json();
-    const data = normalizeFloorLessonAvailability(json, resort);
-    if (!data) {
-      return { ok: false, reason: "unavailable" };
+      const json = await res.json();
+      const data = normalizeFloorLessonAvailability(json, resort);
+      if (!data) {
+        return { ok: false, reason: "unavailable" };
+      }
+      return { ok: true, data, source: "admin" };
+    } catch {
+      return "retry";
     }
-    return { ok: true, data, source: "admin" };
-  } catch {
-    return { ok: false, reason: "unavailable" };
-  }
+  };
+
+  const first = await attempt();
+  if (first !== "retry") return first;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const second = await attempt();
+  if (second !== "retry") return second;
+  return { ok: false, reason: "unavailable" };
 }
 
 /**
