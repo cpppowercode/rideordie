@@ -36,7 +36,7 @@ const YONGPYONG_DAY_CYCLE: FloorLessonDayStatus[] = [
 /**
  * 미리보기 폴백용 예시. 미리보기(VERCEL_ENV=preview)에서 어드민 조회가 실패했을 때만 쓴다.
  * 실제 계산과 같이 고른 강습 시간(2|3|4) 칸을 1시간 간격 시작으로 만들고,
- * 정설 시간(16:00~18:00)과 겹치는 칸·운영 종료를 넘는 칸은 넣지 않는다.
+ * 정설 시간(하이원 16:00~18:00, 용평 16:30~18:00)과 겹치는 칸·운영 종료를 넘는 칸은 넣지 않는다.
  */
 export function buildFloorLessonDemoAvailability(
   resort: FloorLessonResortKey,

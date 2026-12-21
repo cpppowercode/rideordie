@@ -150,8 +150,12 @@ assert.equal(slotOverlapsGrooming("하이원리조트", 14, 2), false); // ends 
 assert.equal(slotOverlapsGrooming("하이원리조트", 14.5, 2), true);
 assert.equal(slotOverlapsGrooming("비발디파크", 18, 2), true); // 17:30–19:00 vs 18–20
 assert.equal(slotOverlapsGrooming("비발디파크", 13, 4), false);
-assert.equal(slotOverlapsGrooming("용평리조트", 18, 2), true);
-assert.equal(slotOverlapsGrooming("용평리조트", 13, 4), false); // ends at 17:00
+// 용평 정설 16:30~18:00 (사장님 2026-12-21 확정), 야간 18:00 시작은 막히지 않는다
+assert.equal(slotOverlapsGrooming("용평리조트", 18, 2), false); // starts when grooming ends (18:00)
+assert.equal(slotOverlapsGrooming("용평리조트", 18, 3), false);
+assert.equal(slotOverlapsGrooming("용평리조트", 13, 4), true); // 13–17 overlaps 16:30–18
+assert.equal(slotOverlapsGrooming("용평리조트", 14.5, 2), false); // ends exactly at 16:30
+assert.equal(slotOverlapsGrooming("용평리조트", 15, 2), true); // 15–17 overlaps 16:30–18
 assert.equal(slotOverlapsGrooming("지산포레스트", 18, 2), true);
 assert.equal(slotOverlapsGrooming("웰리힐리파크", 18, 2), true);
 assert.equal(slotOverlapsGrooming("웰리힐리파크", 13, 4), true);

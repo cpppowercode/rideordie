@@ -12,14 +12,14 @@ import { FLOOR_LESSON_DURATIONS, FLOOR_LESSON_RESORT_KEYS, type FloorLessonDurat
 
 /**
  * 스키장별 정설 구간(어드민 남은자리 API와 동일).
- * 하이원 16:00~18:00, 용평 16:00~18:00. 근거가 엇갈려 더 넓은 16:00 시작으로 맞춘다.
+ * 하이원 16:00~18:00, 용평 16:30~18:00 (사장님 2026-12-21 확정).
  */
 export const FLOOR_LESSON_GROOMING: Record<
   FloorLessonResortKey,
   Array<{ startHour: number; endHour: number }>
 > = {
   high1: [{ startHour: 16, endHour: 18 }],
-  yongpyong: [{ startHour: 16, endHour: 18 }],
+  yongpyong: [{ startHour: 16.5, endHour: 18 }],
 };
 
 export const FLOOR_LESSON_HOURS: Record<

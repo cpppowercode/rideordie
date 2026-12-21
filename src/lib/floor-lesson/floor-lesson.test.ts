@@ -267,7 +267,7 @@ async function main() {
 
     const ypDemo = buildFloorLessonDemoAvailability("yongpyong");
     assert.equal(ypDemo.durationMinutes, 120);
-    assert.equal(ypDemo.days[0]!.slots.length, 10);
+    assert.equal(ypDemo.days[0]!.slots.length, 11);
     const statuses = new Set(ypDemo.days.map((d) => d.status));
     assert.ok(statuses.has("available"));
     assert.ok(statuses.has("almost_full"));
@@ -381,7 +381,7 @@ async function main() {
     };
     const expected: Record<string, number> = {
       "high1-2": 9, "high1-3": 7, "high1-4": 5,
-      "yongpyong-2": 10, "yongpyong-3": 8, "yongpyong-4": 6,
+      "yongpyong-2": 11, "yongpyong-3": 9, "yongpyong-4": 7,
     };
     for (const resort of ["high1", "yongpyong"] as const) {
       for (const dur of [2, 3, 4] as const) {
@@ -393,7 +393,7 @@ async function main() {
             const st = clock(slot.start);
             const en = clock(slot.end);
             assert.equal(en - st, dur);
-            assert.ok(!(st < 18 && en > 16), resort + " " + dur + " " + slot.start);
+            assert.ok(!(st < 18 && en > (resort === "high1" ? 16 : 16.5)), resort + " " + dur + " " + slot.start);
             assert.ok(en <= (resort === "high1" ? 22 : 23));
           }
         }

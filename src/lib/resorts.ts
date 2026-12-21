@@ -102,11 +102,11 @@ export const RESORTS: readonly ResortDefinition[] = [
     },
     grooming: [
       {
-        startHour: 17,
-        durationHours: 2,
-        source: "https://www.yongpyong.co.kr/mobile/kor/skiNboard/charge/lift.do",
+        startHour: 16.5,
+        durationHours: 1.5,
+        source: "사장님 2026-12-21 확정: 용평 정설 16:30~18:00, 야간 18:00 시작",
         confirmed: true,
-        note: "Listed as 오후야간권 Breaktime 17:00–19:00 on the 25/26 lift ticket table.",
+        note: "용평 정설 16:30~18:00 (사장님 2026-12-21 확정).",
       },
     ],
     image: LESSON_PHOTOS.air,
