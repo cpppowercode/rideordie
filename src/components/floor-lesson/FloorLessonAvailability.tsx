@@ -24,6 +24,13 @@ import type {
 
 const LEGEND_ITEMS: FloorLessonDayStatus[] = ["available", "almost_full", "closed"];
 
+/** 날짜 칸은 좁아서 짧은 라벨을 쓴다. 전체 이름은 범례와 스크린리더(aria-label)에 쓴다. */
+const DAY_CELL_LABEL: Record<FloorLessonDayStatus, string> = {
+  available: "여유",
+  almost_full: "임박",
+  closed: "마감",
+};
+
 type FloorLessonAvailabilityProps = {
   result: FloorLessonAvailabilityResult;
   className?: string;
@@ -188,11 +195,12 @@ function EnabledCalendarPanel({ data }: { data: FloorLessonAvailability }) {
                 aria-pressed={isSelected}
                 data-testid={"floor-lesson-day-" + day.date}
                 data-status={day.status}
+                aria-label={cell.dayNumber + "일 " + statusLabel(day.status)}
                 className="fl-day"
               >
                 <span className="fl-day-num">{cell.dayNumber}</span>
-                <span className={"fl-day-status fl-st-" + day.status}>
-                  {statusLabel(day.status)}
+                <span aria-hidden className={"fl-day-status fl-st-" + day.status}>
+                  {DAY_CELL_LABEL[day.status]}
                 </span>
               </button>
             );

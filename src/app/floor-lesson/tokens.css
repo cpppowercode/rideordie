@@ -33,6 +33,26 @@
   --color-accent-text: var(--rod-blue-600);
   --color-focus: var(--rod-blue-600);
 
+  /* 상태 색: Hallmark scaffold 의 success + v5 tokens.css 의 warning 계열. 여유=파랑, 마감임박=주황, 마감=회색 */
+  --color-success: oklch(50% 0.12 150);
+  --color-success-soft: oklch(95.5% 0.03 150);
+  --color-success-edge: oklch(84% 0.07 150);
+  --color-warning: oklch(64% 0.18 48);
+  --color-warning-text: oklch(52% 0.16 42);
+  --color-warning-soft: oklch(96.5% 0.03 60);
+  --color-warning-edge: oklch(84% 0.08 55);
+  --color-warning-soft-2: oklch(93% 0.05 58);
+
+  --fl-st-available-bg: var(--color-accent-soft);
+  --fl-st-available-text: var(--color-accent-text);
+  --fl-st-available-edge: var(--color-accent-soft-2);
+  --fl-st-almost_full-bg: var(--color-warning-soft);
+  --fl-st-almost_full-text: var(--color-warning-text);
+  --fl-st-almost_full-edge: var(--color-warning-edge);
+  --fl-st-closed-bg: var(--color-paper-3);
+  --fl-st-closed-text: var(--color-muted);
+  --fl-st-closed-edge: var(--color-rule-strong);
+
   --font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --radius-card: 16px; --radius-part: 10px; --radius-pill: 999px;
