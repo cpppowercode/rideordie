@@ -1,0 +1,47 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (Ride or Die #1254CF 계열)
+ * paper: #FFFFFF · accent: #1254CF · display: Pretendard · body: Pretendard
+ * nav: none (헤더·푸터·상담 위젯 없음) · signature: 월간 남은 자리 달력 · states: full, empty, disabled, unavailable
+ * axes: light/grotesk-sans/cool · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: V, 장식 점·눈썹 문구를 빼고 토큰만 사용 */
+
+/* Hallmark scaffold --brand --scope app 의 공용 스케일 + /workspace/handoff/feedback_mockup_v5/tokens.css 의 --rod-* 색.
+ * 이 페이지(.fl-scope) 안에서만 선언해 다른 페이지에는 영향이 없다. */
+.fl-scope {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  --rod-blue-900: #0A1833; --rod-blue-800: #143166; --rod-blue-700: #1E4999; --rod-blue-600: #1254CF; --rod-blue-500: #327AFF;
+  --rod-blue-100: #D6E4FF; --rod-blue-50: #EBF2FF;
+  --rod-neutral-800: #464A4D; --rod-neutral-700: #5E6366; --rod-neutral-500: #8C9499;
+  --rod-neutral-300: #BBC5CC; --rod-neutral-200: #E8EEF2; --rod-neutral-100: #F2F8FC; --rod-neutral-0: #FFFFFF;
+
+  --color-paper: var(--rod-neutral-0);
+  --color-paper-2: var(--rod-neutral-100);
+  --color-paper-3: var(--rod-neutral-200);
+  --color-ink: var(--rod-blue-900);
+  --color-ink-2: var(--rod-neutral-800);
+  --color-muted: var(--rod-neutral-700);
+  --color-rule: var(--rod-neutral-200);
+  --color-rule-strong: var(--rod-neutral-300);
+  --color-accent: var(--rod-blue-600);
+  --color-accent-deep: var(--rod-blue-700);
+  --color-accent-ink: var(--rod-neutral-0);
+  --color-accent-soft: var(--rod-blue-50);
+  --color-accent-soft-2: var(--rod-blue-100);
+  --color-accent-text: var(--rod-blue-600);
+  --color-focus: var(--rod-blue-600);
+
+  --font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --radius-card: 16px; --radius-part: 10px; --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgba(10, 24, 51, 0.06);
+  --tracking-display: -0.02em;
+
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  background: var(--color-paper-2);
+  word-break: keep-all;
+}

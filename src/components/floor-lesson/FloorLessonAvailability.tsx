@@ -22,88 +22,62 @@ import type {
   FloorLessonDayStatus,
 } from "@/lib/floor-lesson";
 
-const DAY_BADGE_CLASS: Record<FloorLessonDayStatus, string> = {
-  available: "text-brand",
-  almost_full: "text-ink",
-  closed: "text-muted",
-};
-
-const SLOT_PILL_CLASS: Record<FloorLessonDayStatus, string> = {
-  available: "rounded-[10px] bg-ice px-2.5 py-1 text-[12px] font-semibold text-brand",
-  almost_full: "rounded-[10px] bg-ink px-2.5 py-1 text-[12px] font-semibold text-white",
-  closed: "rounded-[10px] bg-snow px-2.5 py-1 text-[12px] font-medium text-muted",
-};
-
-const LEGEND_ITEMS: Array<{
-  status: FloorLessonDayStatus;
-  dotClass: string;
-}> = [
-  { status: "available", dotClass: "bg-brand" },
-  { status: "almost_full", dotClass: "bg-ink" },
-  { status: "closed", dotClass: "bg-line" },
-];
+const LEGEND_ITEMS: FloorLessonDayStatus[] = ["available", "almost_full", "closed"];
 
 type FloorLessonAvailabilityProps = {
   result: FloorLessonAvailabilityResult;
   className?: string;
 };
 
+function Chevron({ dir }: { dir: "prev" | "next" }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={dir === "prev" ? "M12.5 4.5 7 10l5.5 5.5" : "M7.5 4.5 13 10l-5.5 5.5"} />
+    </svg>
+  );
+}
+
+function StatusPill({ status, text }: { status: FloorLessonDayStatus; text: string }) {
+  return <span className={"fl-pill fl-st-" + status}>{text}</span>;
+}
+
 function SelectedDaySlots({ day }: { day: FloorLessonDay }) {
   const slots = dayHourSlots(day);
 
   return (
     <div
-      className="overflow-hidden rounded-[16px] border border-line bg-white break-keep"
-      data-testid={`floor-lesson-day-slots-${day.date}`}
+      key={day.date}
+      className="fl-card fl-swap"
+      data-testid={"floor-lesson-day-slots-" + day.date}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-snow px-4 py-3.5">
-        <h2 className="text-[15px] font-semibold text-ink">
-          {formatFloorLessonDate(day.date)}
-        </h2>
-        <span className={SLOT_PILL_CLASS[day.status]}>
-          {statusLabel(day.status)}
-        </span>
+      <div className="fl-day-head">
+        <h2 className="fl-day-title">{formatFloorLessonDate(day.date)}</h2>
+        <StatusPill status={day.status} text={statusLabel(day.status)} />
       </div>
 
       {day.status === "closed" ? (
-        <p
-          className="px-4 py-5 text-[14px] leading-relaxed text-muted"
-          data-testid={`floor-lesson-day-closed-${day.date}`}
-        >
+        <p className="fl-note" data-testid={"floor-lesson-day-closed-" + day.date}>
           이 날짜는 예약 가능한 강습 시간이 모두 마감되었어요.
         </p>
       ) : slots.length === 0 ? (
-        <p
-          className="px-4 py-5 text-[14px] leading-relaxed text-muted"
-          data-testid={`floor-lesson-day-slots-empty-${day.date}`}
-        >
+        <p className="fl-note" data-testid={"floor-lesson-day-slots-empty-" + day.date}>
           시간대 안내가 아직 없어요.
         </p>
       ) : (
-        <ul className="divide-y divide-line px-4">
+        <ul className="fl-slots">
           {slots.map((slot) => {
             const label =
-              formatFloorLessonSlot(slot) ?? `${slot.start} ~ ${slot.end}`;
+              formatFloorLessonSlot(slot) ?? slot.start + " ~ " + slot.end;
             const teamText = slotAvailabilityLabel(slot);
             return (
               <li
-                key={`${slot.start}-${slot.end}`}
-                className="flex items-center justify-between gap-3 py-3"
-                data-testid={`floor-lesson-slot-${day.date}-${slot.start}`}
+                key={slot.start + "-" + slot.end}
+                className="fl-slot"
+                data-testid={"floor-lesson-slot-" + day.date + "-" + slot.start}
                 data-status={slot.status}
               >
-                <span
-                  className={
-                    slot.status === "closed"
-                      ? "text-[14px] font-medium text-muted line-through"
-                      : "text-[14px] font-medium text-ink"
-                  }
-                >
-                  {label}
-                </span>
-                <span className={`shrink-0 ${SLOT_PILL_CLASS[slot.status]}`}>
-                  {teamText}
-                </span>
+                <span className="fl-slot-time">{label}</span>
+                <StatusPill status={slot.status} text={teamText} />
               </li>
             );
           })}
@@ -141,36 +115,27 @@ function EnabledCalendarPanel({ data }: { data: FloorLessonAvailability }) {
 
   if (days.length === 0 || !activeMonth) {
     return (
-      <p
-        className="rounded-[16px] border border-line bg-snow px-4 py-5 text-[15px] leading-relaxed text-muted break-keep"
-        data-testid="floor-lesson-empty-days"
-      >
+      <p className="fl-empty" data-testid="floor-lesson-empty-days">
         보여줄 날짜가 없어요. 잠시 후 다시 확인해 주세요.
       </p>
     );
   }
 
   return (
-    <div className="space-y-4 break-keep" data-testid="floor-lesson-ready">
-      <div
-        className="overflow-hidden rounded-[16px] border border-line bg-white p-4"
-        data-testid="floor-lesson-calendar"
-      >
-        <div className="flex items-center justify-between gap-2 pb-3">
+    <div className="fl-stack" data-testid="floor-lesson-ready">
+      <div className="fl-card fl-card-pad" data-testid="floor-lesson-calendar">
+        <div className="fl-cal-head">
           <button
             type="button"
             onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
             disabled={safeMonthIdx <= 0}
             aria-label="이전 달"
             data-testid="floor-lesson-month-prev"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line bg-white text-[15px] font-semibold text-ink hover:bg-snow disabled:cursor-not-allowed disabled:opacity-40"
+            className="fl-nav"
           >
-            ‹
+            <Chevron dir="prev" />
           </button>
-          <p
-            className="text-[16px] font-semibold text-ink"
-            data-testid="floor-lesson-month-label"
-          >
+          <p key={activeMonth.key} className="fl-month fl-fade" data-testid="floor-lesson-month-label">
             {activeMonth.label}
           </p>
           <button
@@ -181,82 +146,52 @@ function EnabledCalendarPanel({ data }: { data: FloorLessonAvailability }) {
             disabled={safeMonthIdx >= months.length - 1}
             aria-label="다음 달"
             data-testid="floor-lesson-month-next"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line bg-white text-[15px] font-semibold text-ink hover:bg-snow disabled:cursor-not-allowed disabled:opacity-40"
+            className="fl-nav"
           >
-            ›
+            <Chevron dir="next" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pb-3 text-[12px] text-muted">
-          {LEGEND_ITEMS.map((item) => (
-            <span key={item.status} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className={`h-2.5 w-2.5 rounded-full ${item.dotClass}`}
-              />
-              <span>{statusLabel(item.status)}</span>
+        <div className="fl-legend" aria-label="표시 안내">
+          {LEGEND_ITEMS.map((status) => (
+            <span key={status} className={"fl-st-" + status}>
+              {statusLabel(status)}
             </span>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[12px] font-medium text-muted">
+        <div className="fl-week" aria-hidden>
           {CALENDAR_WEEKDAYS.map((w) => (
-            <div key={w} className="py-1">
-              {w}
-            </div>
+            <div key={w}>{w}</div>
           ))}
         </div>
 
-        <div
-          className="grid grid-cols-7 gap-1"
-          data-testid="floor-lesson-day-list"
-        >
+        <div key={activeMonth.key} className="fl-grid fl-fade" data-testid="floor-lesson-day-list">
           {cells.map((cell, idx) => {
             if (!cell.ymd || cell.dayNumber == null) {
-              return <div key={`empty-${idx}`} className="min-h-[58px]" />;
+              return <div key={"empty-" + idx} className="fl-cell-empty" />;
             }
             const day = dayByDate.get(cell.ymd);
             if (!day) {
               return (
-                <div
-                  key={cell.ymd}
-                  className="flex min-h-[58px] flex-col items-center justify-start rounded-[10px] px-1 py-2 text-[13px] text-muted/40"
-                >
+                <div key={cell.ymd} className="fl-cell-out">
                   <span>{cell.dayNumber}</span>
                 </div>
               );
             }
             const isSelected = activeDay?.date === day.date;
-            const bgClass = isSelected
-              ? "border-brand bg-ice ring-1 ring-brand"
-              : day.status === "almost_full"
-                ? "border-line bg-snow hover:border-ink/40"
-                : day.status === "closed"
-                  ? "border-line/60 bg-snow/60"
-                  : "border-line bg-white hover:bg-snow";
-
             return (
               <button
                 key={day.date}
                 type="button"
                 onClick={() => setSelectedDate(day.date)}
                 aria-pressed={isSelected}
-                data-testid={`floor-lesson-day-${day.date}`}
+                data-testid={"floor-lesson-day-" + day.date}
                 data-status={day.status}
-                className={`flex min-h-[58px] flex-col items-center justify-between rounded-[10px] border px-0.5 py-2 text-center transition-colors ${bgClass}`}
+                className="fl-day"
               >
-                <span
-                  className={
-                    day.status === "closed"
-                      ? "text-[13px] font-medium text-muted"
-                      : "text-[13px] font-semibold text-ink"
-                  }
-                >
-                  {cell.dayNumber}
-                </span>
-                <span
-                  className={`text-[12px] leading-tight font-semibold ${DAY_BADGE_CLASS[day.status]}`}
-                >
+                <span className="fl-day-num">{cell.dayNumber}</span>
+                <span className={"fl-day-status fl-st-" + day.status}>
                   {statusLabel(day.status)}
                 </span>
               </button>
@@ -278,11 +213,8 @@ function SoftMessage({
   testId: string;
 }) {
   return (
-    <div
-      className="rounded-[16px] border border-line bg-snow px-4 py-8 text-center break-keep"
-      data-testid={testId}
-    >
-      <p className="text-[16px] font-medium text-ink">{message}</p>
+    <div className="fl-card fl-msg" data-testid={testId}>
+      <p>{message}</p>
     </div>
   );
 }
@@ -319,16 +251,12 @@ export function FloorLessonAvailability({
 
   return (
     <section
-      className={`space-y-4 break-keep ${className}`.trim()}
+      className={"fl-scope fl-stack " + className.trim()}
       data-testid="floor-lesson-availability"
       data-source={result.ok ? result.source : "unavailable"}
     >
       {showDemoBanner ? (
-        <p
-          className="rounded-[10px] border border-line bg-ice px-3 py-2.5 text-[13px] font-medium text-ink"
-          data-testid="floor-lesson-demo-banner"
-          role="status"
-        >
+        <p className="fl-demo" data-testid="floor-lesson-demo-banner" role="status">
           {FLOOR_LESSON_DEMO_BANNER}
         </p>
       ) : null}
