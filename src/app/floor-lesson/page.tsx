@@ -8,49 +8,48 @@ import {
 } from "@/lib/floor-lesson";
 import { pageMetadata } from "@/lib/seo";
 
-/** 어드민 빈자리 캐시와 맞춤(초). admin.ts FLOOR_LESSON_REVALIDATE_SECONDS 와 동일. */
+/** 페이지도 어드민 조회(120초 캐시)에 맞춰 재검증한다. */
 export const revalidate = 120;
 
-export const metadata: Metadata = {
-  ...pageMetadata({
-    title: "바닥강습 빈자리",
-    description:
-      "하이원·용평 바닥강습 날짜별 빈자리를 확인합니다. 자리 있음·마감임박·마감을 한눈에 볼 수 있어요.",
-    path: "/floor-lesson",
-  }),
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "강습 예약 현황",
+  description:
+    "하이원·용평 스키장 날짜별 강습 남은 자리를 달력으로 한눈에 확인할 수 있어요.",
+  path: "/floor-lesson",
+});
 
-type FloorLessonPageProps = {
+type PageProps = {
   searchParams: Promise<{ resort?: string | string[] }>;
 };
 
-export default async function FloorLessonPage({
-  searchParams,
-}: FloorLessonPageProps) {
+export default async function FloorLessonPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const resort = parseFloorLessonResort(params.resort);
+  const resort = parseFloorLessonResort(params.resort, "high1");
   const result = await loadFloorLessonAvailability(resort);
 
   return (
-    <section className="bg-snow" data-testid="floor-lesson-page">
-      <div className="mx-auto max-w-3xl px-5 py-10 md:py-16">
-        <p className="eyebrow">라이드올다이</p>
-        <h1 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink md:text-[36px]">
-          바닥강습 빈자리
-        </h1>
-        <p className="mt-3 max-w-xl text-[16px] leading-7 text-muted">
-          {resortLabel(resort)} 기준, 날짜를 열면 시간대별 빈자리를 볼 수 있어요.
-        </p>
+    <main>
+      <section className="bg-snow break-keep" data-testid="floor-lesson-page">
+        <div className="mx-auto max-w-[680px] px-5 py-10 sm:px-8 sm:py-14">
+          <div className="space-y-2">
+            <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[32px]">
+              강습 예약 현황
+            </h1>
+            <p className="text-[14px] leading-relaxed text-muted">
+              {resortLabel(resort)} 날짜를 누르면 시간대별 남은 자리를 확인할 수
+              있어요.
+            </p>
+          </div>
 
-        <div className="mt-6">
-          <FloorLessonResortTabs active={resort} />
-        </div>
+          <div className="mt-6">
+            <FloorLessonResortTabs active={resort} />
+          </div>
 
-        <div className="mt-6">
-          <FloorLessonAvailability result={result} />
+          <div className="mt-5">
+            <FloorLessonAvailability result={result} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
   );
 }

@@ -11,6 +11,7 @@ export {
 export type { FetchFloorLessonOptions } from "./admin";
 export { buildFloorLessonDemoAvailability } from "./demo";
 export {
+  CALENDAR_WEEKDAYS,
   FLOOR_LESSON_DEMO_BANNER,
   FLOOR_LESSON_DISABLED_MESSAGE,
   FLOOR_LESSON_PRICE_UNSET,
@@ -19,8 +20,10 @@ export {
   FLOOR_LESSON_UNAVAILABLE_MESSAGE,
   FLOOR_LESSON_WINDOW_DAYS,
   addDaysYmd,
+  buildCalendarMonthGrid,
   buildHourSlotsFromOpenClose,
   dayHourSlots,
+  extractAvailableMonths,
   floorLessonDateRange,
   floorLessonPath,
   formatFloorLessonDate,
@@ -30,9 +33,11 @@ export {
   isFloorLessonResortKey,
   parseFloorLessonResort,
   resortLabel,
+  slotAvailabilityLabel,
   statusLabel,
   visibleFloorLessonDays,
 } from "./display";
+export type { CalendarCell, CalendarMonthInfo } from "./display";
 export type {
   FloorLessonAvailability,
   FloorLessonAvailabilityResult,

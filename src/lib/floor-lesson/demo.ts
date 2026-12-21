@@ -1,4 +1,3 @@
-import { RESORTS } from "@/lib/resorts";
 import {
   addDaysYmd,
   buildHourSlotsFromOpenClose,
@@ -11,9 +10,18 @@ import type {
   FloorLessonResortKey,
 } from "./types";
 
-/** 용평 미리보기 예시용 — 세 상태가 돌아가며 섞임. */
-const YONGPYONG_STATUS_CYCLE: FloorLessonDayStatus[] = [
+const HIGH1_DAY_CYCLE: FloorLessonDayStatus[] = [
+  "almost_full",
   "available",
+  "almost_full",
+  "available",
+  "almost_full",
+  "available",
+  "available",
+];
+
+const YONGPYONG_DAY_CYCLE: FloorLessonDayStatus[] = [
+  "almost_full",
   "available",
   "almost_full",
   "available",
@@ -22,27 +30,13 @@ const YONGPYONG_STATUS_CYCLE: FloorLessonDayStatus[] = [
   "almost_full",
 ];
 
-function resortOpenClose(resort: FloorLessonResortKey): {
-  openHour: number;
-  closeHour: number;
-} {
-  const found = RESORTS.find((r) => r.slug === resort);
-  return {
-    openHour: found?.hours.openHour ?? 9,
-    closeHour: found?.hours.closeHour ?? 22,
-  };
-}
-
 /**
  * 미리보기 폴백용 예시. 운영(VERCEL_ENV=production)에서는 호출하지 않는다.
- * 하이원: 모든 시간대 마감임박(어드민 계산과 동일하게 보여 주기 위한 예시).
- * 용평: 자리 있음·마감임박·마감 혼합.
  */
 export function buildFloorLessonDemoAvailability(
   resort: FloorLessonResortKey,
   now: Date = new Date(),
 ): FloorLessonAvailability {
-  const { openHour, closeHour } = resortOpenClose(resort);
   const { from, to } = floorLessonDateRange(now);
   const days: FloorLessonDay[] = [];
   let cursor = from;
@@ -50,29 +44,61 @@ export function buildFloorLessonDemoAvailability(
 
   while (cursor <= to) {
     if (resort === "high1") {
-      days.push({
-        date: cursor,
-        status: "almost_full",
-        slots: buildHourSlotsFromOpenClose(
-          openHour,
-          closeHour,
-          () => "almost_full",
-        ),
-      });
-    } else {
-      const dayStatus =
-        YONGPYONG_STATUS_CYCLE[dayIndex % YONGPYONG_STATUS_CYCLE.length]!;
+      const dayStatus = HIGH1_DAY_CYCLE[dayIndex % HIGH1_DAY_CYCLE.length]!;
+      const slots = buildHourSlotsFromOpenClose(
+        9,
+        22,
+        (slotIndex) =>
+          dayStatus === "almost_full" && slotIndex % 3 === 0
+            ? "almost_full"
+            : "available",
+        {
+          durationHours: 2,
+          stepHours: 1,
+          blocked: [{ startHour: 16, endHour: 18 }],
+          teamsForStatus: (st) => (st === "almost_full" ? 1 : 2),
+        },
+      );
       days.push({
         date: cursor,
         status: dayStatus,
-        slots: buildHourSlotsFromOpenClose(
-          openHour,
-          closeHour,
-          (slotIndex) =>
-            YONGPYONG_STATUS_CYCLE[
-              (dayIndex + slotIndex) % YONGPYONG_STATUS_CYCLE.length
-            ]!,
-        ),
+        maxAvailableTeams: 2,
+        slots,
+      });
+    } else {
+      const dayStatus =
+        YONGPYONG_DAY_CYCLE[dayIndex % YONGPYONG_DAY_CYCLE.length]!;
+      const slots = buildHourSlotsFromOpenClose(
+        8.5,
+        23,
+        (slotIndex) => {
+          if (dayStatus === "closed") return "closed";
+          if (dayStatus === "almost_full") {
+            return slotIndex % 4 === 0
+              ? "closed"
+              : slotIndex % 2 === 0
+                ? "almost_full"
+                : "available";
+          }
+          return "available";
+        },
+        {
+          durationHours: 2,
+          stepHours: 1,
+          blocked: [{ startHour: 16.5, endHour: 18 }],
+          teamsForStatus: (st, idx) =>
+            st === "closed" ? 0 : st === "almost_full" ? 1 : 2 + (idx % 3),
+        },
+      );
+      const maxAvailableTeams = slots.reduce(
+        (m, s) => Math.max(m, s.availableTeams ?? 0),
+        0,
+      );
+      days.push({
+        date: cursor,
+        status: dayStatus,
+        maxAvailableTeams,
+        slots,
       });
     }
     cursor = addDaysYmd(cursor, 1);
@@ -82,7 +108,7 @@ export function buildFloorLessonDemoAvailability(
   return {
     resort,
     enabled: true,
-    durationMinutes: 60,
+    durationMinutes: 120,
     slot: null,
     prices: { "1:1": null, "2:1": null, "3:1": null },
     days,
