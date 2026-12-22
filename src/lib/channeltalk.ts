@@ -5,9 +5,9 @@ export const DEFAULT_CHANNELTALK_PLUGIN_KEY =
 /** 공개 사이트 UI 언어 — 채널톡 boot 옵션에 고정. */
 export const CHANNELTALK_LANGUAGE = "ko" as const;
 
-/** 예약·결제 흐름 — 하단 CTA를 가리지 않도록 런처 숨김. ChatWidget과 동일 규칙. */
+/** 예약·결제 흐름 — 하단 CTA를 가리지 않도록 런처 숨김. ChatWidget과 동일 규칙. 손님 피드백 화면은 사진 저장 버튼·내용을 가려서 숨김(상단 카톡 상담은 그대로). */
 export const CHANNELTALK_HIDDEN_PATH =
-  /^\/(book|checkout)(\/|$)/;
+  /^\/(book|checkout|feedback)(\/|$)/;
 
 /** 광고 랜딩. 접속 시 상담창을 바로 연다. */
 export const CHANNELTALK_AUTO_OPEN_PATH = /^\/consult(\/|$)/;

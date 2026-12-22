@@ -229,8 +229,8 @@ function SessionArticle({ session }: { session: HistorySessionCard }) {
         </div>
       ) : null}
 
-      {session.photos?.length ? (
-        <SessionPhotos photos={session.photos} label={`${session.sessionNo}회차`} />
+      {session.photos?.length || session.videos?.length ? (
+        <SessionPhotos photos={session.photos ?? []} videos={session.videos ?? []} label={`${session.sessionNo}회차`} />
       ) : null}
 
       <div className="sub">

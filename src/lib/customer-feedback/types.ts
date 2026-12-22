@@ -39,6 +39,8 @@ export type FeedbackSession = {
   next_focus: string | null;
   instructor_note: string | null;
   photos?: FeedbackPhoto[];
+  /** 회차 영상(나중에 올라올 수 있음). 지금은 어드민이 사진만 보낸다. */
+  videos?: FeedbackPhoto[];
 };
 
 export type StepRound = {
