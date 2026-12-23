@@ -93,6 +93,8 @@ export type HistorySessionCard = {
   feedbackId: string;
   /** 회차 공용 사진 (없으면 빈 배열) */
   photos: FeedbackPhoto[];
+  /** 회차 공용 영상 (없으면 빈 배열) */
+  videos?: FeedbackPhoto[];
 };
 
 export type NextStepChip = {
@@ -308,6 +310,7 @@ export function buildHistoryFromFeedbacks(
           : null,
       feedbackId: s.id,
       photos: safeFeedbackPhotos(s.photos),
+      videos: safeFeedbackPhotos((s as { videos?: unknown }).videos),
     });
   }
   const sessionCards = sessionCardsAsc.slice().reverse();
@@ -386,6 +389,7 @@ function maskApiHistory(history: {
       instructor: customerInstructorLabel(s.instructor),
       daySummary: s.daySummary ?? null,
       photos: safeFeedbackPhotos(s.photos),
+      videos: safeFeedbackPhotos((s as { videos?: unknown }).videos),
       marks: (s.marks ?? []).map((m) => ({
         ...m,
         markLabel: m.markLabel || defaultMarkLabel(m.mark),
@@ -414,6 +418,9 @@ export function resolveStudentHistory(
   const photosById = new Map(
     (student.feedbacks ?? []).map((f) => [f.id, safeFeedbackPhotos(f.photos)]),
   );
+  const videosById = new Map(
+    (student.feedbacks ?? []).map((f) => [f.id, safeFeedbackPhotos(f.videos)]),
+  );
   const sessions = masked.sessions.length ? masked.sessions : fromFb.sessions;
   return {
     ...fromFb,
@@ -421,6 +428,7 @@ export function resolveStudentHistory(
     sessions: sessions.map((s) => ({
       ...s,
       photos: s.photos?.length ? s.photos : (photosById.get(s.feedbackId) ?? []),
+      videos: s.videos?.length ? s.videos : (videosById.get(s.feedbackId) ?? []),
     })),
   };
 }

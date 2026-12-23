@@ -23,7 +23,7 @@ export function LogoutButton() {
       type="button"
       onClick={onClick}
       disabled={pending}
-      className="fb-btn-ghost text-[13px]"
+      className="fb-logout"
     >
       {pending ? "로그아웃…" : "로그아웃"}
     </button>
