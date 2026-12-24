@@ -12,6 +12,8 @@ import {
     type KcpPayMethod,
 } from '@/lib/kcp-public';
 import { payBreakdown, type PayBreakdown } from '@/lib/badge-fee';
+import { HOMEPAGE_PAYMENT_PAUSED } from '@/lib/payment-pause';
+import { PaymentPausedNotice } from '@/components/checkout/PaymentPausedNotice';
 import { PENDING_BOOKING_KEY, readPendingBooking, type PendingBooking } from '@/lib/pending-booking';
 
 type KcpLaunch = {
@@ -22,7 +24,7 @@ type KcpLaunch = {
     retUrl?: string;
 };
 
-export default function CheckoutPage() {
+function CheckoutPaymentPage() {
     const [isProcessing, setIsProcessing] = useState(false);
     const [pending, setPending] = useState<PendingBooking | null>(null);
     const [loaded, setLoaded] = useState(false);
@@ -295,4 +297,9 @@ export default function CheckoutPage() {
         </div>
         </div>
     );
+}
+
+export default function CheckoutPage() {
+    if (HOMEPAGE_PAYMENT_PAUSED) return <PaymentPausedNotice />;
+    return <CheckoutPaymentPage />;
 }

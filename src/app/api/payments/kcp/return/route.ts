@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { HOMEPAGE_PAYMENT_PAUSED } from "@/lib/payment-pause";
 import iconv from "iconv-lite";
 import { INTENT_COOKIE, readBookingIntent } from "@/lib/booking-intent";
 import { approveAndFinalizeBooking } from "@/lib/booking-finalize";
@@ -64,6 +65,10 @@ async function handleReturn(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // 결제 중단 중에는 승인하지 않고, 네이버 안내가 있는 결제 화면으로 보낸다.
+  if (HOMEPAGE_PAYMENT_PAUSED) {
+    return NextResponse.redirect(new URL("/checkout", requestOrigin(request.headers)), 303);
+  }
   return handleReturn(request);
 }
 

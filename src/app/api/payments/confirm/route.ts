@@ -4,7 +4,11 @@ import { approveAndFinalizeBooking } from "@/lib/booking-finalize";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { enforceRateLimit, readJsonBody } from "@/lib/security/request";
 
+import { HOMEPAGE_PAYMENT_PAUSED } from "@/lib/payment-pause";
+import { paymentPausedJson } from "@/lib/payment-pause-response";
+
 export async function POST(request: NextRequest) {
+  if (HOMEPAGE_PAYMENT_PAUSED) return paymentPausedJson();
   try {
     const limited = enforceRateLimit(request, "paymentsConfirm", RATE_LIMITS.paymentsConfirm);
     if (limited) return limited;
