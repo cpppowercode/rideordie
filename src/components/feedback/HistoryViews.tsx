@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   ALL_STEPS_DONE_LABEL,
   formatSessionDate,
@@ -274,6 +274,25 @@ type HistoryViewsProps = {
 export function HistoryViews({ history }: HistoryViewsProps) {
   const baseId = useId();
   const [tab, setTab] = useState<"step" | "date">("step");
+  const photosAnchor = useRef<HTMLDivElement>(null);
+  // 사진은 '날짜별' 보기에만 있어서, 처음 보이는 '단계별' 보기에서 바로 갈 수 있게 한다.
+  const photoCount = history.sessions.reduce((sum, x) => sum + (x.photos?.length ?? 0), 0);
+  const videoCount = history.sessions.reduce((sum, x) => sum + (x.videos?.length ?? 0), 0);
+  const mediaCount = photoCount + videoCount;
+  const jumpLabel =
+    photoCount && videoCount
+      ? `강습 사진·영상 보기 (사진 ${photoCount}장 · 영상 ${videoCount}개)`
+      : videoCount
+        ? `강습 영상 보기 (${videoCount}개)`
+        : `강습 사진 보기 (${photoCount}장)`;
+  const openPhotos = () => {
+    setTab("date");
+    setTimeout(() => {
+      const target =
+        photosAnchor.current?.querySelector<HTMLElement>('[data-testid="session-photos"]') ?? photosAnchor.current;
+      target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
   const t1 = `${baseId}-t1`;
   const t2 = `${baseId}-t2`;
   const p1 = `${baseId}-p1`;
@@ -324,6 +343,17 @@ export function HistoryViews({ history }: HistoryViewsProps) {
         </div>
       </div>
 
+      {tab === "step" && mediaCount > 0 ? (
+        <button
+          type="button"
+          className="btn media-btn media-btn--wide photos-jump"
+          onClick={openPhotos}
+          data-testid="photos-jump"
+        >
+          {jumpLabel}
+        </button>
+      ) : null}
+
       <section
         role="tabpanel"
         id={p1}
@@ -358,6 +388,7 @@ export function HistoryViews({ history }: HistoryViewsProps) {
       </section>
 
       <section
+        ref={photosAnchor}
         role="tabpanel"
         id={p2}
         aria-labelledby={t2}
