@@ -21,6 +21,7 @@ import {
   type LoadedFile,
   type SaveMediaItem,
 } from "@/lib/customer-feedback/media-save";
+import { sameOriginDownloadUrl, thumbUrl } from "@/lib/customer-feedback/media-url";
 
 type Props = {
   photos: FeedbackPhoto[];
@@ -78,6 +79,9 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const touchX = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // 목록 줄인 사진을 못 받으면 원래 주소로 한 번 바꿔 보여 준다.
+  const [thumbFailed, setThumbFailed] = useState<Record<string, boolean>>({});
 
   const load = useCallback((item: SaveMediaItem, index: number) => {
     let p = cache.current.get(item.id);
@@ -93,14 +97,38 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
   }, []);
 
   // 미리 받아 두면 저장 버튼을 누른 직후 바로 공유 시트를 띄울 수 있다(휴대폰은 누른 직후에만 공유 허용).
+  // 다만 사진이 실제로 화면에 보일 때만 받는다. 처음 화면('단계별' 탭)에서는 받지 않아 화면이 느려지지 않게.
   useEffect(() => {
-    if (!n) return;
-    const t = setTimeout(() => {
-      items.forEach((m, i) => {
-        if (m.kind === "image") void load(m, i).catch(() => undefined);
-      });
-    }, 800);
-    return () => clearTimeout(t);
+    const el = rootRef.current;
+    if (!n || !el) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      timer = setTimeout(() => {
+        items.forEach((m, i) => {
+          if (m.kind === "image") void load(m, i).catch(() => undefined);
+        });
+      }, 800);
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      if (el.offsetParent !== null) start();
+      return () => {
+        if (timer) clearTimeout(timer);
+      };
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        start();
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timer) clearTimeout(timer);
+    };
   }, [items, n, load]);
 
   const show = (i: number) => {
@@ -151,9 +179,28 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
     return total > 1 ? `${base}-${part}.zip` : `${base}.zip`;
   };
 
-  const downloadZip = async (files: LoadedFile[]) => {
+  /** 한 장: 같은 사이트 주소로 파일 받기(휴대폰에서 blob 받기보다 잘 된다). 안 되면 blob. */
+  const downloadSingle = (item: SaveMediaItem, f: LoadedFile) => {
+    const href = sameOriginDownloadUrl(item, f.file.name);
+    if (!href) {
+      triggerBlobDownload(f.file, f.file.name);
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = f.file.name;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const downloadZip = async (files: LoadedFile[], targets?: Array<{ item: SaveMediaItem }>) => {
     if (files.length === 1) {
-      triggerBlobDownload(files[0]!.file, files[0]!.file.name);
+      const item = targets?.[0]?.item;
+      if (item) downloadSingle(item, files[0]!);
+      else triggerBlobDownload(files[0]!.file, files[0]!.file.name);
       return;
     }
     const parts = splitIntoParts(files.map((f) => ({ size: f.size, f })));
@@ -223,7 +270,7 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
       setStatus({ kind: "kakao", text: "카카오톡 안에서는 저장이 안 될 수 있어요. 오른쪽 아래 메뉴에서 '다른 브라우저로 열기'를 눌러 주세요." });
       return;
     }
-    await downloadZip(files);
+    await downloadZip(files, targets);
     finishDownload();
   };
 
@@ -237,7 +284,9 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
       setStatus({ kind: "idle" });
       return;
     }
-    await downloadZip(s.files);
+    const readyTargets =
+      s.zipName === "all" ? items.map((item) => ({ item })) : items.filter((m) => m.id === s.zipName).map((item) => ({ item }));
+    await downloadZip(s.files, readyTargets);
     finishDownload();
   };
 
@@ -305,7 +354,7 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
     );
 
   return (
-    <div className="sub photos" data-testid="session-photos">
+    <div ref={rootRef} className="sub photos" data-testid="session-photos">
       <div className="photos__head">
         <h3>{heading}</h3>
         <span className="note">누르면 크게 볼 수 있어요</span>
@@ -334,7 +383,16 @@ export function SessionPhotos({ photos, videos = [], label }: Props) {
                 </>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={m.url} alt="" loading="lazy" decoding="async" onError={() => setExpired(true)} />
+                <img
+                  src={thumbFailed[m.id] ? m.url : thumbUrl(m.url)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => {
+                    if (!thumbFailed[m.id] && thumbUrl(m.url) !== m.url) setThumbFailed((p) => ({ ...p, [m.id]: true }));
+                    else setExpired(true);
+                  }}
+                />
               )}
             </button>
             <button
