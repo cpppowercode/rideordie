@@ -20,7 +20,7 @@ export function FeedbackList({ students }: FeedbackListProps) {
       >
         <div className="head" style={{ marginBottom: 0 }}>
           <h1>내 강습 피드백</h1>
-          <p className="note">강습생별로 최신 피드백과 회차 기록을 볼 수 있어요.</p>
+          <p className="note break-keep">강습생과 종목별로 최신 피드백과 회차 기록을 볼 수 있습니다.</p>
         </div>
         <LogoutButton />
       </div>
@@ -28,8 +28,8 @@ export function FeedbackList({ students }: FeedbackListProps) {
       {students.length === 0 ? (
         <p className="empty">아직 발행된 피드백이 없습니다.</p>
       ) : (
-        students.map((student) => (
-          <StudentFeedbackCard key={student.student_key} student={student} />
+        students.map((student, idx) => (
+          <StudentFeedbackCard key={`${student.student_key}:${student.sport}:${idx}`} student={student} />
         ))
       )}
     </div>
