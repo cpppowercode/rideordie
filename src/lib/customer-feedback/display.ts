@@ -24,6 +24,7 @@ const TWO_CHAR_SURNAMES = [
 export function givenNameOnly(displayName: string): string {
   const n = String(displayName ?? "").trim();
   if (!n) return "";
+  if (/^강습생(\s*\d+)?$/.test(n)) return n;
   if (/\s/.test(n)) {
     const parts = n.split(/\s+/).filter(Boolean);
     return parts.length > 1 ? parts.slice(1).join(" ") : parts[0]!;

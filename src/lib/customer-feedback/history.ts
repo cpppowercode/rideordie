@@ -65,7 +65,7 @@ export type SessionMarkRow = {
   isReinforce: boolean;
 };
 
-/** 어드민이 준 사진 중 Supabase 서명 주소만 통과(다른 주소·스크립트 차단). 최대 20장. */
+/** 어드민이 준 사진 중 Supabase 서명 주소만 통과(다른 주소·스크립트 차단). 장수 제한 없음. */
 export function safeFeedbackPhotos(input: unknown): FeedbackPhoto[] {
   if (!Array.isArray(input)) return [];
   const ok = (u: unknown) => {
@@ -79,7 +79,6 @@ export function safeFeedbackPhotos(input: unknown): FeedbackPhoto[] {
   };
   return input
     .filter((p): p is FeedbackPhoto => !!p && typeof p === "object" && typeof (p as FeedbackPhoto).id === "string" && ok((p as FeedbackPhoto).url) && ok((p as FeedbackPhoto).download_url))
-    .slice(0, 20)
     .map((p) => ({ id: p.id, url: p.url, download_url: p.download_url, width: p.width ?? null, height: p.height ?? null }));
 }
 
