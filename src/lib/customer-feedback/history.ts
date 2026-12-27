@@ -9,6 +9,7 @@ import {
   resolveMarkLabel,
 } from "./display";
 import { customerInstructorLabel } from "./instructor";
+import { safeFeedbackVideos } from "./videos";
 import type {
   FeedbackItem,
   FeedbackMark,
@@ -310,7 +311,7 @@ export function buildHistoryFromFeedbacks(
           : null,
       feedbackId: s.id,
       photos: safeFeedbackPhotos(s.photos),
-      videos: safeFeedbackPhotos((s as { videos?: unknown }).videos),
+      videos: safeFeedbackVideos((s as { videos?: unknown }).videos),
     });
   }
   const sessionCards = sessionCardsAsc.slice().reverse();
@@ -389,7 +390,7 @@ function maskApiHistory(history: {
       instructor: customerInstructorLabel(s.instructor),
       daySummary: s.daySummary ?? null,
       photos: safeFeedbackPhotos(s.photos),
-      videos: safeFeedbackPhotos((s as { videos?: unknown }).videos),
+      videos: safeFeedbackVideos((s as { videos?: unknown }).videos),
       marks: (s.marks ?? []).map((m) => ({
         ...m,
         markLabel: m.markLabel || defaultMarkLabel(m.mark),
@@ -419,7 +420,7 @@ export function resolveStudentHistory(
     (student.feedbacks ?? []).map((f) => [f.id, safeFeedbackPhotos(f.photos)]),
   );
   const videosById = new Map(
-    (student.feedbacks ?? []).map((f) => [f.id, safeFeedbackPhotos(f.videos)]),
+    (student.feedbacks ?? []).map((f) => [f.id, safeFeedbackVideos(f.videos)]),
   );
   const sessions = masked.sessions.length ? masked.sessions : fromFb.sessions;
   return {
