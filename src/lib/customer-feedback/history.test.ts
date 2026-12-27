@@ -190,7 +190,7 @@ async function main() {
     { id: "p4", url: "https://x.supabase.co/storage/v1/object/public/feedback-photos/x.jpg", download_url: "https://x.supabase.co/storage/v1/object/public/feedback-photos/x.jpg" },
   ];
   assert.deepEqual(safeFeedbackPhotos([good, ...bad]).map((p) => p.id), ["p1"]);
-  assert.equal(safeFeedbackPhotos(Array.from({ length: 25 }, (_, i) => ({ ...good, id: `g${i}` }))).length, 20);
+  assert.equal(safeFeedbackPhotos(Array.from({ length: 25 }, (_, i) => ({ ...good, id: `g${i}` }))).length, 25);
   const h = buildHistoryFromFeedbacks([{ ...session("a", "2026-01-05", "이강사", []), photos: [good] } as FeedbackSession]);
   assert.equal(h.sessions[0]!.photos.length, 1);
   const h2 = buildHistoryFromFeedbacks([session("b", "2026-01-06", "이강사", [])]);

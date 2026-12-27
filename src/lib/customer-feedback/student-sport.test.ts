@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { availableSports, filterFeedbacksBySport, givenNameOnly } from "./display";
-import { buildHistoryFromFeedbacks } from "./history";
+import { buildHistoryFromFeedbacks, safeFeedbackPhotos } from "./history";
 import type { FeedbackSession, FeedbackStudent } from "./types";
 
 // 1. 기본 강습생 이름(1:3 포함)이 잘리지 않고 그대로 유지되어야 한다.
@@ -78,5 +78,15 @@ assert.equal(skiHist.sessions.length, 1);
 assert.deepEqual(skiHist.sessions[0]?.videos?.map((v) => v.id), ["vid-ski"]);
 assert.equal(boardHist.sessions.length, 1);
 assert.deepEqual(boardHist.sessions[0]?.videos?.map((v) => v.id), ["vid-board"]);
+
+// 3. 사진이 30장 이상이어도 20장에서 잘리지 않고 모두 통과해야 한다.
+const thirtyPhotos = Array.from({ length: 30 }, (_, i) => ({
+  id: `p-${i + 1}`,
+  url: `https://qckxmzvnshnfqpkrkzoj.supabase.co/storage/v1/object/sign/feedback-photos/p-${i + 1}.jpg?token=abc`,
+  download_url: `https://qckxmzvnshnfqpkrkzoj.supabase.co/storage/v1/object/sign/feedback-photos/p-${i + 1}.jpg?token=abc&download=p-${i + 1}.jpg`,
+  width: 1200,
+  height: 900,
+}));
+assert.equal(safeFeedbackPhotos(thirtyPhotos).length, 30);
 
 console.log("student-sport.test.ts: ALL PASSED");
