@@ -1,0 +1,67 @@
+import type { FeedbackPhoto } from "./types";
+
+export const VIDEO_RETENTION_NOTICE = "영상은 올린 날부터 7일 동안 볼 수 있습니다. 필요하면 저장해 두세요.";
+
+export function isFeedbackVideoSignedUrl(raw: unknown): raw is string {
+  if (typeof raw !== "string" || raw.length > 4096) return false;
+  try {
+    const u = new URL(raw);
+    const prefix = "/storage/v1/object/sign/feedback-videos/";
+    return u.protocol === "https:" &&
+      /^[a-z0-9-]+\.supabase\.co$/i.test(u.hostname) &&
+      u.pathname.startsWith(prefix) &&
+      u.pathname.length > prefix.length &&
+      !!u.searchParams.get("token");
+  } catch {
+    return false;
+  }
+}
+
+export function safeFeedbackVideos(input: unknown): FeedbackPhoto[] {
+  if (!Array.isArray(input)) return [];
+  const out: FeedbackPhoto[] = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== "object") continue;
+    const v = raw as FeedbackPhoto;
+    if (typeof v.id !== "string" || !isFeedbackVideoSignedUrl(v.url) || !isFeedbackVideoSignedUrl(v.download_url)) continue;
+    out.push({
+      id: v.id,
+      url: v.url,
+      download_url: v.download_url,
+      width: null,
+      height: null,
+      ...(typeof v.bytes === "number" && Number.isFinite(v.bytes) ? { bytes: v.bytes } : {}),
+      ...(typeof v.expires_at === "string" && Number.isFinite(Date.parse(v.expires_at)) ? { expires_at: v.expires_at } : {}),
+    });
+  }
+  return out;
+}
+
+export function videoExpired(expiresAt: string | undefined, now = Date.now()): boolean {
+  return !!expiresAt && Date.parse(expiresAt) <= now;
+}
+
+export function videoRemainingLabel(expiresAt: string, now = Date.now()): string {
+  if (videoExpired(expiresAt, now)) return "보관 기간이 끝났습니다";
+  const ms = Date.parse(expiresAt) - now;
+  const hours = Math.floor(ms / 3600000);
+  if (hours >= 24) {
+    const days = Math.floor(hours / 24);
+    const rest = hours % 24;
+    return rest ? days + "일 " + rest + "시간 남음" : days + "일 남음";
+  }
+  if (hours >= 1) return hours + "시간 남음";
+  return Math.max(1, Math.ceil(ms / 60000)) + "분 남음";
+}
+
+export function videoDeletionTimeLabel(expiresAt: string): string {
+  const d = new Date(Date.parse(expiresAt) + 9 * 3600000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() + "일 " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + " 삭제 예정";
+}
+
+export function formatVideoBytes(bytes: number): string {
+  if (bytes >= 1_000_000_000) return (bytes / 1_000_000_000).toFixed(1) + "GB";
+  if (bytes >= 1_000_000) return (bytes / 1_000_000).toFixed(1) + "MB";
+  return Math.max(1, Math.round(bytes / 1000)) + "KB";
+}

@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
     ];
     return [
-      { source: "/my-lesson/:path*", headers: noStore },
+      { source: "/my-lesson/:path*", headers: [...noStore, { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/e-contract/:path*", headers: noStore },
       { source: "/api/e-contract/:path*", headers: noStore },
       { source: "/api/client-errors", headers: noStore },

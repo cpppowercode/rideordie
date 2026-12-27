@@ -22,6 +22,7 @@ import {
   type SaveMediaItem,
 } from "@/lib/customer-feedback/media-save";
 import { sameOriginDownloadUrl, thumbUrl } from "@/lib/customer-feedback/media-url";
+import { SessionVideos } from "./SessionVideos";
 
 type Props = {
   photos: FeedbackPhoto[];
@@ -54,6 +55,15 @@ function hideChannelBubble(hide: boolean) {
 }
 
 export function SessionPhotos({ photos, videos = [], label }: Props) {
+  return (
+    <>
+      <PhotoGallery photos={photos} label={label} />
+      <SessionVideos videos={videos} label={label} />
+    </>
+  );
+}
+
+function PhotoGallery({ photos, videos = [], label }: Props) {
   const items = useMemo<SaveMediaItem[]>(() => {
     const list: SaveMediaItem[] = [];
     photos.forEach((p, i) => {

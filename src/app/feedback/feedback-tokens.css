@@ -504,3 +504,10 @@ body:has(.fb-root) > footer { display: none; }
 
 /* 단계별 보기에서 사진·영상으로 바로 가기 */
 .fb-root .photos-jump { margin-top: var(--space-sm); }
+
+.fb-root .fvideos { gap: var(--space-xs); word-break: keep-all; overflow-wrap: break-word; }
+.fb-root .fvideos__list { display: grid; gap: var(--space-sm); list-style: none; margin: 0; padding: 0; }
+.fb-root .fvideo { display: grid; gap: var(--space-xs); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-part); background: var(--color-paper); font-size: var(--text-sm); min-width: 0; }
+.fb-root .fvideo__head, .fb-root .fvideo__actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-wrap: wrap; }
+.fb-root .fvideo video { display: block; width: 100%; max-height: 70vh; border-radius: var(--radius-part); background: var(--color-ink); }
+.fb-root .fvideos p { margin: 0; }
