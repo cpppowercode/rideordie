@@ -2,16 +2,25 @@ import type { FeedbackPhoto } from "./types";
 
 export const VIDEO_RETENTION_NOTICE = "영상은 올린 날부터 7일 동안 볼 수 있습니다. 필요하면 저장해 두세요.";
 
+const ADMIN_STREAM_PATH_RE = /^\/api\/feedback\/videos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/stream$/i;
+
 export function isFeedbackVideoSignedUrl(raw: unknown): raw is string {
   if (typeof raw !== "string" || raw.length > 4096) return false;
   try {
     const u = new URL(raw);
+    if (u.protocol !== "https:" || !u.searchParams.get("token")) return false;
     const prefix = "/storage/v1/object/sign/feedback-videos/";
-    return u.protocol === "https:" &&
+    if (
       /^[a-z0-9-]+\.supabase\.co$/i.test(u.hostname) &&
       u.pathname.startsWith(prefix) &&
-      u.pathname.length > prefix.length &&
-      !!u.searchParams.get("token");
+      u.pathname.length > prefix.length
+    ) {
+      return true;
+    }
+    const isAdminHost =
+      u.hostname === "admin.rideordie.kr" ||
+      /^[a-z0-9-]+\.vercel\.app$/i.test(u.hostname);
+    return isAdminHost && ADMIN_STREAM_PATH_RE.test(u.pathname);
   } catch {
     return false;
   }
