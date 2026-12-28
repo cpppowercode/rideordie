@@ -22,7 +22,7 @@ import {
   type SaveMediaItem,
 } from "@/lib/customer-feedback/media-save";
 import { sameOriginDownloadUrl, thumbUrl } from "@/lib/customer-feedback/media-url";
-import { SessionVideos } from "./SessionVideos";
+import { videoExpired } from "@/lib/customer-feedback/videos";
 
 type Props = {
   photos: FeedbackPhoto[];
@@ -55,10 +55,17 @@ function hideChannelBubble(hide: boolean) {
 }
 
 export function SessionPhotos({ photos, videos = [], label }: Props) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const active = videos.filter((v) => !videoExpired(v.expires_at, now));
+  const gone = videos.length - active.length;
   return (
     <>
-      <PhotoGallery photos={photos} label={label} />
-      <SessionVideos videos={videos} label={label} />
+      <PhotoGallery photos={photos} videos={active} label={label} />
+      {gone > 0 ? <p className="note">보관 기간이 끝난 영상이 {gone}개 있습니다.</p> : null}
     </>
   );
 }
@@ -310,13 +317,6 @@ function PhotoGallery({ photos, videos = [], label }: Props) {
     }
   };
 
-  const saveAll = async () => {
-    await save(
-      items.map((item, index) => ({ item, index })),
-      true,
-    );
-  };
-
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -328,11 +328,6 @@ function PhotoGallery({ photos, videos = [], label }: Props) {
 
   if (!n) return null;
   const cur = open == null ? null : items[open];
-  const allLabel = videoCount
-    ? photoCount
-      ? `사진·영상 전체 저장 (${n})`
-      : `영상 전체 저장 (${videoCount})`
-    : `사진 전체 저장 (${photoCount}장)`;
   const heading = videoCount
     ? photoCount
       ? `사진 ${photoCount}장 · 영상 ${videoCount}개`
@@ -367,7 +362,6 @@ function PhotoGallery({ photos, videos = [], label }: Props) {
     <div ref={rootRef} className="sub photos" data-testid="session-photos">
       <div className="photos__head">
         <h3>{heading}</h3>
-        <span className="note">누르면 크게 볼 수 있어요</span>
       </div>
       {expired ? (
         <p className="photos__warn" role="status">
@@ -388,7 +382,7 @@ function PhotoGallery({ photos, videos = [], label }: Props) {
                 <>
                   <video src={m.url} muted playsInline preload="metadata" onError={() => setExpired(true)} />
                   <span className="pgallery__play" aria-hidden="true">
-                    ▶
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
                   </span>
                 </>
               ) : (
@@ -418,18 +412,6 @@ function PhotoGallery({ photos, videos = [], label }: Props) {
           </li>
         ))}
       </ul>
-      <div className="photos__act">
-        <button
-          type="button"
-          className="btn media-btn media-btn--wide"
-          onClick={() => void saveAll()}
-          aria-busy={status.kind === "busy"}
-          disabled={status.kind === "busy"}
-          data-testid="photo-save-all"
-        >
-          {allLabel}
-        </button>
-      </div>
       {statusNode}
 
       {cur ? (

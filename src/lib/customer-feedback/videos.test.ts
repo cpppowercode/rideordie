@@ -1,3 +1,4 @@
+import { earliestVideoDeletion as earliest } from "./videos";
 import assert from "node:assert/strict";
 import { buildHistoryFromFeedbacks, resolveStudentHistory } from "./history";
 import { safeFeedbackVideos, videoExpired, videoRemainingLabel } from "./videos";
@@ -65,3 +66,11 @@ assert.equal(
   0,
 );
 console.log("videos.test.ts OK");
+
+
+assert.deepEqual(earliest(videos, now), { expiresAt: videos[0]!.expires_at, varies: false });
+assert.deepEqual(
+  earliest([{ expires_at: "2027-01-05T00:00:00.000Z" }, videos[0]!, { expires_at: "2026-12-01T00:00:00.000Z" }], now),
+  { expiresAt: videos[0]!.expires_at, varies: true },
+);
+assert.equal(earliest([{}], now), null);
