@@ -46,4 +46,22 @@ assert.equal(resolveStudentHistory(student).sessions[0]!.videos!.length, 25);
 const now = Date.parse("2026-12-27T00:00:00.000Z");
 assert.equal(videoRemainingLabel(videos[0]!.expires_at, now), "7일 남음");
 assert.equal(videoExpired(videos[0]!.expires_at, Date.parse(videos[0]!.expires_at)), true);
+// 분할 영상 스트림 URL(admin.rideordie.kr / vercel preview) 허용 및 위조 차단
+const streamId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const streamVideo = {
+  id: streamId,
+  url: `https://admin.rideordie.kr/api/feedback/videos/${streamId}/stream?token=sig.abc`,
+  download_url: `https://admin.rideordie.kr/api/feedback/videos/${streamId}/stream?token=sig.abc&download=1`,
+  bytes: 481_619_395,
+  expires_at: "2027-01-03T00:00:00.000Z",
+};
+assert.equal(safeFeedbackVideos([streamVideo]).length, 1);
+assert.equal(
+  safeFeedbackVideos([
+    { ...streamVideo, url: `https://evil.example/api/feedback/videos/${streamId}/stream?token=sig` },
+    { ...streamVideo, url: `https://admin.rideordie.kr/api/feedback/videos/not-a-uuid/stream?token=sig` },
+    { ...streamVideo, url: `https://admin.rideordie.kr/api/feedback/videos/${streamId}/stream` },
+  ]).length,
+  0,
+);
 console.log("videos.test.ts OK");
