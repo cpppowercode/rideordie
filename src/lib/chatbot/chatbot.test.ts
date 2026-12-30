@@ -18,7 +18,7 @@ const bad = [
   "https://evil.example.com 참고",
 ];
 for (const b of bad) { const r = filterAnswer(b); assert.equal(r.ok, false, b); assert.equal(r.text, SAFE_FALLBACK); }
-for (const g of ["1:1 2시간 14만원이에요.", "자세한 건 https://pf.kakao.com/_xfWMxaG 로", "예약은 rideordie.kr/book 에서 해요.", "결제하면 예약이 접수돼요."]) assert.equal(filterAnswer(g).ok, true, g);
+for (const g of ["1:1 2시간 14만원이에요.", "자세한 건 https://pf.kakao.com/_kvekX 로", "예약은 rideordie.kr/book 에서 해요.", "결제하면 예약이 접수돼요."]) assert.equal(filterAnswer(g).ok, true, g);
 
 // 프리셋 10개, 고정 답변 전부 필터 통과
 assert.deepEqual(PRESETS.map((p) => p.label), ["가격", "예약·결제", "하이원", "용평", "비발디", "지산", "웰리힐리", "환불", "준비물·렌탈", "단체·가족"]);

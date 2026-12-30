@@ -22,7 +22,7 @@ export function filterAnswer(text: string): FilterResult {
   if (!t) return { ok: false, text: SAFE_FALLBACK, reason: "빈 답변" };
   // 허용 링크 외 URL 차단
   for (const m of t.matchAll(/https?:\/\/[^\s)]+/g)) {
-    if (!/^https:\/\/(pf\.kakao\.com\/_xfWMxaG|rideordie\.kr)(\/|$)/.test(m[0])) return { ok: false, text: SAFE_FALLBACK, reason: "허용되지 않은 링크" };
+    if (!/^https:\/\/(pf\.kakao\.com\/_kvekX|rideordie\.kr)(\/|$)/.test(m[0])) return { ok: false, text: SAFE_FALLBACK, reason: "허용되지 않은 링크" };
   }
   for (const [reason, re] of RULES) if (re.test(t)) return { ok: false, text: SAFE_FALLBACK, reason };
   return { ok: true, text: t.slice(0, 800) };

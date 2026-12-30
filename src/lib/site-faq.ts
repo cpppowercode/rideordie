@@ -80,7 +80,7 @@ export const SITE_FAQ: SiteFaq[] = [
   },
   {
     q: "상담은 어디로 하면 되나요?",
-    a: "카톡 상담(https://pf.kakao.com/_xfWMxaG) 또는 채널톡(https://rideordie.channel.io)으로 문의할 수 있습니다.",
+    a: "카톡 상담(https://pf.kakao.com/_kvekX) 또는 채널톡(https://rideordie.channel.io)으로 문의할 수 있습니다.",
   },
   {
     q: "강사는 공인 자격인가요?",

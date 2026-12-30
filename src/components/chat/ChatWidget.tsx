@@ -44,7 +44,7 @@ export function ChatWidget() {
     }
     setBusy(false);
   };
-  const linkify = (s: string) => s.split(/(https:\/\/pf\.kakao\.com\/_xfWMxaG)/).map((p, i) => p.startsWith('https://') ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">카카오톡 채널</a> : <span key={i}>{p}</span>);
+  const linkify = (s: string) => s.split(/(https:\/\/pf\.kakao\.com\/_kvekX)/).map((p, i) => p.startsWith('https://') ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">카카오톡 채널</a> : <span key={i}>{p}</span>);
 
   return (
     <div className="fixed bottom-5 right-5 z-[60]" data-testid="chat-widget">
