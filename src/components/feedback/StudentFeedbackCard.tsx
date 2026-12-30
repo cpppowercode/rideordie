@@ -14,13 +14,20 @@ import { resolveStudentHistory } from "@/lib/customer-feedback/history";
 import type { FeedbackStudent } from "@/lib/customer-feedback/types";
 import { BadgeRack } from "./BadgeRack";
 import { HistoryViews } from "./HistoryViews";
+import { availableMedia, useCustomerMediaSave } from "./CustomerMediaSave";
 import { JuniorGradeCard } from "./JuniorGradeCard";
 
 type StudentFeedbackCardProps = {
   student: FeedbackStudent;
+  showStudentSave?: boolean;
 };
 
-export function StudentFeedbackCard({ student }: StudentFeedbackCardProps) {
+export function StudentFeedbackCard({ student, showStudentSave = false }: StudentFeedbackCardProps) {
+  const { save, busy } = useCustomerMediaSave();
+  const allMedia = availableMedia(resolveStudentHistory(student).sessions.flatMap((s) => [
+    ...(s.photos ?? []).map((p) => ({ id: p.id, kind: "photo" as const, url: p.url, download_url: p.download_url })),
+    ...(s.videos ?? []).map((v) => ({ id: v.id, kind: "video" as const, url: v.url, download_url: v.download_url, bytes: v.bytes, expires_at: v.expires_at })),
+  ]));
   const sports = useMemo(() => availableSports(student), [student]);
   const [sport, setSport] = useState<"ski" | "board">(
     () => sports[0] ?? "ski",
@@ -86,6 +93,18 @@ export function StudentFeedbackCard({ student }: StudentFeedbackCardProps) {
           </div>
         ) : null}
       </div>
+
+      {showStudentSave && allMedia.length > 0 ? (
+        <button
+          type="button"
+          className="btn btn--quiet media-btn media-btn--wide"
+          disabled={busy}
+          onClick={() => save(allMedia)}
+          data-testid="customer-media-save-student"
+        >
+          {name} 사진·영상 저장 ({allMedia.length}개)
+        </button>
+      ) : null}
 
       <BadgeRack badges={badges} />
 

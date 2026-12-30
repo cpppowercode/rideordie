@@ -1,6 +1,17 @@
 import type { FeedbackPhoto } from "./types";
 
-export const VIDEO_RETENTION_NOTICE = "영상은 올린 날부터 7일 동안 볼 수 있습니다. 필요하면 저장해 두세요.";
+export const VIDEO_RETENTION_NOTICE = "영상은 올린 날부터 7일 후 자동 삭제됩니다. 꼭 7일 안에 다운로드해 주세요.";
+
+export function earliestVideoDeletion(videos: Array<{ expires_at?: string }>, now = Date.now()): { expiresAt: string; varies: boolean } | null {
+  const times = videos
+    .map((v) => (v.expires_at ? Date.parse(v.expires_at) : NaN))
+    .filter((t) => Number.isFinite(t) && t > now)
+    .sort((a, b) => a - b);
+  if (!times.length) return null;
+  const first = new Date(times[0]!).toISOString();
+  const last = new Date(times[times.length - 1]!).toISOString();
+  return { expiresAt: first, varies: videoDeletionTimeLabel(first) !== videoDeletionTimeLabel(last) };
+}
 
 const ADMIN_STREAM_PATH_RE = /^\/api\/feedback\/videos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/stream$/i;
 

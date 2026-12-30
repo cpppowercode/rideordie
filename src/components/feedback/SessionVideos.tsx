@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import type { FeedbackPhoto } from "@/lib/customer-feedback/types";
 import { detectBrowser, kakaoExternalUrl } from "@/lib/customer-feedback/media-save";
 import {
-  VIDEO_RETENTION_NOTICE,
   formatVideoBytes,
   isFeedbackVideoSignedUrl,
   videoDeletionTimeLabel,
@@ -133,7 +132,6 @@ export function SessionVideos({ videos, label }: { videos: FeedbackPhoto[]; labe
       <div className="photos__head">
         <h3>영상 {videos.length}개</h3>
       </div>
-      <p className="note">{VIDEO_RETENTION_NOTICE}</p>
       <ul className="fvideos__list">
         {videos.slice(0, visible).map((v, i) => (
           <SessionVideo key={v.id} video={v} index={i} label={label} now={now} />
