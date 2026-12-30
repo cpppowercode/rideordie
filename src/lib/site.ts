@@ -9,7 +9,7 @@ import { LESSON_PHOTOS } from "@/lib/site-photos";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/ski.rideordie/";
 export const NAVER_BLOG_URL = "https://blog.naver.com/rideordieski";
-export const KAKAO_CONSULT_URL = "https://pf.kakao.com/_xfWMxaG";
+export const KAKAO_CONSULT_URL = "https://pf.kakao.com/_kvekX";
 export const OWNER_EMAIL = "contact@rideordie.kr";
 
 export const SITE_URL = (

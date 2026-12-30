@@ -187,7 +187,7 @@ export default function HomePage() {
                     <div className="flex flex-col items-center space-y-[25px] py-5">
                       <div className="flex space-x-[34px]">
                         <Link 
-                          href="http://pf.kakao.com/_xfWMxaG" 
+                          href="https://pf.kakao.com/_kvekX" 
                           target="_blank" 
                           rel="noopener"
                           className="cursor-pointer"
