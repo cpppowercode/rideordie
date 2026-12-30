@@ -197,6 +197,38 @@ async function main() {
   assert.deepEqual(h2.sessions[0]!.photos, []);
   }
 
+  // 사장님 2026-12-30: 새 '오늘 나간 진도' 체크는 'N단계 중 할 수 있는 단계' 집계에서 제외
+  {
+    const todayOnly = buildHistoryFromFeedbacks([
+      session("t1", "2026-02-01", "강사", [["A", "o"], ["B", "o"]], { today_progress: true }),
+    ]);
+    assert.equal(todayOnly.canDoCount, 0);
+    assert.ok(todayOnly.barSlots.every((b) => b !== "o"));
+    assert.equal(todayOnly.allStepsDone, false);
+    assert.equal(progressCompareSummary(todayOnly), "○ 0 / 2");
+    // 화면 표시용 기록은 그대로 남는다
+    const rowA = todayOnly.byStep.find((r) => r.kind === "step" && r.step === "A");
+    assert.ok(rowA && rowA.kind === "step" && rowA.records.length === 1);
+
+    const legacyOnly = buildHistoryFromFeedbacks([
+      session("l1", "2026-02-01", "강사", [["A", "o"], ["B", "triangle"]]),
+    ]);
+    assert.equal(legacyOnly.canDoCount, 1);
+    assert.equal(progressCompareSummary(legacyOnly), "○ 1 / 2");
+
+    const mixed = buildHistoryFromFeedbacks([
+      session("m1", "2026-02-01", "강사", [["A", "o"], ["B", "triangle"]]),
+      session("m2", "2026-02-08", "강사", [["B", "o"], ["C", "o"]], { today_progress: true }),
+    ]);
+    assert.equal(mixed.canDoCount, 1); // A 만 (예전 ○). B·C 는 오늘 나간 진도 체크라 제외
+    assert.equal(mixed.barSlots.filter((b) => b === "o").length, 1);
+
+    const legacyDone = buildHistoryFromFeedbacks([
+      session("d1", "2026-02-01", "강사", [["A", "o"], ["B", "o"]]),
+    ]);
+    assert.equal(legacyDone.allStepsDone, true);
+  }
+
   console.log("history.test.ts OK");
 }
 
