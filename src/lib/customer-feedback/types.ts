@@ -43,6 +43,8 @@ export type FeedbackSession = {
   photos?: FeedbackPhoto[];
   /** 회차 영상 */
   videos?: FeedbackPhoto[];
+  /** '오늘 나간 진도' 방식으로 쓴 피드백이면 true (단계 앞 ○△✕ 없이 진도 목록으로 보여 줌) */
+  today_progress?: boolean;
 };
 
 export type StepRound = {

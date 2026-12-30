@@ -34,6 +34,8 @@ export type ByStepRecord = {
   nextFocus?: string | null;
   instructorNote?: string | null;
   feedbackId?: string;
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 export type ByStepRow =
@@ -63,6 +65,8 @@ export type SessionMarkRow = {
   stepComment: string | null;
   isNextStep: boolean;
   isReinforce: boolean;
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 /** 어드민이 준 사진 중 Supabase 서명 주소만 통과(다른 주소·스크립트 차단). 장수 제한 없음. */
@@ -95,6 +99,8 @@ export type HistorySessionCard = {
   photos: FeedbackPhoto[];
   /** 회차 공용 영상 (없으면 빈 배열) */
   videos?: FeedbackPhoto[];
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 export type NextStepChip = {
@@ -112,6 +118,8 @@ export type StudentHistory = {
   nextSteps: NextStepChip[];
   nextFocusText: string | null;
   allStepsDone: boolean;
+  /** 모든 회차가 '오늘 나간 진도' 방식이면 true (○△✕ 안내를 숨김) */
+  allTodayProgress?: boolean;
 };
 
 export function formatChangeLabel(change: MarkChange): string | null {
@@ -126,7 +134,10 @@ export function progressCompareSummary(history: StudentHistory): string | null {
     (r): r is Extract<ByStepRow, { kind: "step" }> => r.kind === "step",
   );
   if (!steps.length) return null;
-  const o = steps.filter((s) => s.latestMark === "o").length;
+  const o = steps.filter((s) => {
+    const legacy = s.records.filter((rec) => rec.todayProgress !== true);
+    return legacy.length > 0 && legacy[0].mark === "o";
+  }).length;
   return `○ ${o} / ${steps.length}`;
 }
 
@@ -228,6 +239,7 @@ export function buildHistoryFromFeedbacks(
         nextFocus: s.next_focus,
         instructorNote: s.instructor_note,
         feedbackId: s.id,
+        todayProgress: s.today_progress === true,
       });
       prev = mark;
       latestMark = mark;
@@ -288,6 +300,7 @@ export function buildHistoryFromFeedbacks(
         stepComment: itemComment(it),
         isNextStep: isNext,
         isReinforce: isNext && marked,
+        todayProgress: s.today_progress === true,
       });
       if (marked) prevMarks.set(it.label, mark);
     }
@@ -309,6 +322,7 @@ export function buildHistoryFromFeedbacks(
           ? s.instructor_note.trim()
           : null,
       feedbackId: s.id,
+      todayProgress: s.today_progress === true,
       photos: safeFeedbackPhotos(s.photos),
       videos: safeFeedbackVideos((s as { videos?: unknown }).videos),
     });
@@ -318,7 +332,15 @@ export function buildHistoryFromFeedbacks(
   const stepRows = byStep.filter(
     (r): r is Extract<ByStepRow, { kind: "step" }> => r.kind === "step",
   );
-  const canDoCount = stepRows.filter((r) => r.latestMark === "o").length;
+  // 사장님 2026-12-30: 새 '오늘 나간 진도' 방식에서 체크한 단계는 '할 수 있어요' 집계에 넣지 않는다.
+  // 예전 ○△✕ 회차의 기록만으로 '할 수 있음'을 판단한다(예전 피드백만 있으면 기존과 같은 값).
+  const masteryMarkOf = (r: Extract<ByStepRow, { kind: "step" }>): FeedbackMark => {
+    const legacy = r.records.filter((rec) => rec.todayProgress !== true);
+    return legacy.length ? legacy[0].mark : null;
+  };
+  const masteryMarked = (r: Extract<ByStepRow, { kind: "step" }>): boolean =>
+    r.records.some((rec) => rec.todayProgress !== true);
+  const canDoCount = stepRows.filter((r) => masteryMarkOf(r) === "o").length;
   const totalSteps = stepRows.length;
 
   const nextSteps: NextStepChip[] = stepRows
@@ -331,25 +353,27 @@ export function buildHistoryFromFeedbacks(
       : null;
 
   // 모든 단계 완료: 다음 체크가 없고, 모든 step에 표시 기록이 있음
-  const allMarked = totalSteps > 0 && stepRows.every((r) => !r.neverMarked);
+  const allMarked = totalSteps > 0 && stepRows.every((r) => masteryMarked(r));
   const allStepsDone = allMarked && nextSteps.length === 0;
 
   const barSlots: StudentHistory["barSlots"] = stepRows.map((r) => {
     if (r.isNextStep && r.neverMarked) return "next";
+    const m = masteryMarkOf(r);
     if (r.isNextStep && r.isReinforce) {
       // 보강: 표시 색 + 다음으로도 볼 수 있게 표시 우선
-      if (r.latestMark === "o") return "o";
-      if (r.latestMark === "triangle" || r.latestMark === "x") return "tx";
+      if (m === "o") return "o";
+      if (m === "triangle" || m === "x") return "tx";
       return "next";
     }
-    if (r.latestMark === "o") return "o";
-    if (r.latestMark === "triangle" || r.latestMark === "x") return "tx";
+    if (m === "o") return "o";
+    if (m === "triangle" || m === "x") return "tx";
     return "empty";
   });
 
   return {
     byStep,
     sessions: sessionCards,
+    allTodayProgress: sessions.length > 0 && sessions.every((s) => s.today_progress === true),
     canDoCount,
     totalSteps,
     barSlots,
