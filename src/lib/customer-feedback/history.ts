@@ -34,6 +34,8 @@ export type ByStepRecord = {
   nextFocus?: string | null;
   instructorNote?: string | null;
   feedbackId?: string;
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 export type ByStepRow =
@@ -63,6 +65,8 @@ export type SessionMarkRow = {
   stepComment: string | null;
   isNextStep: boolean;
   isReinforce: boolean;
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 /** 어드민이 준 사진 중 Supabase 서명 주소만 통과(다른 주소·스크립트 차단). 장수 제한 없음. */
@@ -95,6 +99,8 @@ export type HistorySessionCard = {
   photos: FeedbackPhoto[];
   /** 회차 공용 영상 (없으면 빈 배열) */
   videos?: FeedbackPhoto[];
+  /** 이 회차가 '오늘 나간 진도' 방식이면 true */
+  todayProgress?: boolean;
 };
 
 export type NextStepChip = {
@@ -112,6 +118,8 @@ export type StudentHistory = {
   nextSteps: NextStepChip[];
   nextFocusText: string | null;
   allStepsDone: boolean;
+  /** 모든 회차가 '오늘 나간 진도' 방식이면 true (○△✕ 안내를 숨김) */
+  allTodayProgress?: boolean;
 };
 
 export function formatChangeLabel(change: MarkChange): string | null {
@@ -228,6 +236,7 @@ export function buildHistoryFromFeedbacks(
         nextFocus: s.next_focus,
         instructorNote: s.instructor_note,
         feedbackId: s.id,
+        todayProgress: s.today_progress === true,
       });
       prev = mark;
       latestMark = mark;
@@ -288,6 +297,7 @@ export function buildHistoryFromFeedbacks(
         stepComment: itemComment(it),
         isNextStep: isNext,
         isReinforce: isNext && marked,
+        todayProgress: s.today_progress === true,
       });
       if (marked) prevMarks.set(it.label, mark);
     }
@@ -309,6 +319,7 @@ export function buildHistoryFromFeedbacks(
           ? s.instructor_note.trim()
           : null,
       feedbackId: s.id,
+      todayProgress: s.today_progress === true,
       photos: safeFeedbackPhotos(s.photos),
       videos: safeFeedbackVideos((s as { videos?: unknown }).videos),
     });
@@ -350,6 +361,7 @@ export function buildHistoryFromFeedbacks(
   return {
     byStep,
     sessions: sessionCards,
+    allTodayProgress: sessions.length > 0 && sessions.every((s) => s.today_progress === true),
     canDoCount,
     totalSteps,
     barSlots,

@@ -99,6 +99,7 @@ function SummaryBlock({ history }: { history: StudentHistory }) {
         </div>
       ) : null}
 
+      {history.allTodayProgress ? null : (
       <dl className="legend">
         <div>
           <dt>
@@ -128,6 +129,7 @@ function SummaryBlock({ history }: { history: StudentHistory }) {
           <dd>아직 배우지 않은 단계</dd>
         </div>
       </dl>
+      )}
     </section>
   );
 }
@@ -172,7 +174,11 @@ function ByStepBlock({
         <span className="step__name">{row.step}</span>
         <span style={{ display: "inline-flex", gap: "var(--space-xs)", alignItems: "center" }}>
           {again ? <span className="again">{REINFORCE_BADGE_LABEL}</span> : null}
-          <MarkGlyph mark={row.latestMark} label={row.markLabel} />
+          {row.records[0]?.todayProgress ? (
+            <span className="st st--o">오늘 나간 진도</span>
+          ) : (
+            <MarkGlyph mark={row.latestMark} label={row.markLabel} />
+          )}
         </span>
       </div>
       <ul className="hist">
@@ -181,8 +187,14 @@ function ByStepBlock({
             <div className="hist__line">
               <time dateTime={r.date}>{shortDate(r.date)}</time>
               <span>{r.sessionNo}회차</span>
-              <MarkGlyph mark={r.mark} label={r.markLabel} />
-              <ChangeTag change={r.change} />
+              {r.todayProgress ? (
+                <span className="st st--o">오늘 나감</span>
+              ) : (
+                <>
+                  <MarkGlyph mark={r.mark} label={r.markLabel} />
+                  <ChangeTag change={r.change} />
+                </>
+              )}
             </div>
             <CommentFold text={r.stepComment} />
           </li>
@@ -234,7 +246,7 @@ function SessionArticle({ session }: { session: HistorySessionCard }) {
       ) : null}
 
       <div className="sub">
-        <h3>이날 배운 단계</h3>
+        <h3>{session.todayProgress ? "오늘 나간 진도" : "이날 배운 단계"}</h3>
         <ul className="daylist">
           {session.marks.map((m) => (
             <li key={m.step}>
@@ -247,12 +259,14 @@ function SessionArticle({ session }: { session: HistorySessionCard }) {
                     alignItems: "center",
                   }}
                 >
-                  {m.isReinforce ? (
+                  {m.isReinforce && !session.todayProgress ? (
                     <span className="again">{REINFORCE_BADGE_LABEL}</span>
                   ) : null}
-                  <ChangeTag change={m.change} />
+                  {session.todayProgress ? null : <ChangeTag change={m.change} />}
                   {m.mark == null && m.isNextStep ? (
                     <MarkGlyph mark={null} variant="next" />
+                  ) : session.todayProgress ? (
+                    m.mark != null ? <span className="st st--o">✓</span> : null
                   ) : (
                     <MarkGlyph mark={m.mark} label={m.markLabel} />
                   )}
