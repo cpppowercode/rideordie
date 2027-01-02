@@ -127,7 +127,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     bookingValue: "하이원리조트",
     shortName: "하이원",
     placeName: "하이원리조트",
-    title: "하이원 어린이 스키강습·보드강습 1:1 | 라이드올다이",
+    title: "하이원 스키강습·보드강습, 어린이 1:1·2:1·3:1 | 라이드올다이",
     h1: "하이원 어린이 스키·보드강습",
     description:
       "하이원 어린이 스키강습·보드강습 1:1. 1:1·2:1·3:1 구성, 1:1 2시간 14만원. 카톡이나 채널톡으로 상담한 뒤 일정을 확정해 접수합니다.",
@@ -255,7 +255,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     bookingValue: "웰리힐리파크",
     shortName: "웰리힐리",
     placeName: "웰리힐리파크",
-    title: "웰리힐리 어린이 스키강습·보드강습 1:1 | 라이드올다이",
+    title: "웰리힐리 스키강습·보드강습, 어린이 1:1·2:1·3:1 | 라이드올다이",
     h1: "웰리힐리 어린이 스키·보드강습",
     description:
       "웰리힐리 스키강습 가격과 어린이 보드강습. 1:1·2:1·3:1 구성, 1:1 2시간 14만원. 패찰비 별도. 카톡 상담과 온라인 예약.",
@@ -381,7 +381,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     bookingValue: "비발디파크",
     shortName: "비발디",
     placeName: "비발디파크",
-    title: "비발디 어린이 스키강습·보드강습 1:1 | 라이드올다이",
+    title: "비발디 스키강습·보드강습, 어린이 1:1·2:1·3:1 | 라이드올다이",
     h1: "비발디 어린이 스키·보드강습",
     description:
       "비발디 스키강습 비용 안내. 1:1·2:1·3:1, 1:1 2시간 14만원. 패찰비와 카톡 상담과 온라인 예약.",
@@ -497,7 +497,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     bookingValue: "지산포레스트",
     shortName: "지산",
     placeName: "지산포레스트",
-    title: "지산 어린이 스키강습·보드강습 1:1 | 라이드올다이",
+    title: "지산 스키강습·보드강습, 어린이 1:1·2:1·3:1 | 라이드올다이",
     h1: "지산 어린이 스키·보드강습",
     description:
       "지산 스키강습 가격. 1:1·2:1·3:1 어린이 스키·보드강습, 1:1 2시간 14만원. 패찰비 별도. 카톡 상담과 온라인 예약.",
@@ -612,7 +612,7 @@ export const RESORT_LANDINGS: ResortLanding[] = [
     bookingValue: "용평리조트",
     shortName: "용평",
     placeName: "용평리조트",
-    title: "용평 어린이 스키강습·보드강습 1:1 | 라이드올다이",
+    title: "용평 스키강습·보드강습, 어린이 1:1·2:1 | 라이드올다이",
     h1: "용평 어린이 스키·보드강습",
     description:
       "용평 스키강습 키즈·어린이 1:1 강습. 1:1·2:1 구성(3:1 없음), 1:1 2시간 14만원. 카톡 상담과 온라인 예약.",
