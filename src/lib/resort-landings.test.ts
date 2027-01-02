@@ -52,7 +52,7 @@ const high1 = resortLandingBySlug("high1");
 assert.ok(high1);
 assert.ok(
   JSON.stringify(high1).includes(
-    "시간은 2·3·4시간 중에서 고릅니다. 공인 강사가 진행하고, 응급처치 교육을 이수했으며 강습보험이 적용됩니다."
+    "시간은 2·3·4시간 중에서 고릅니다. 공인 강사가 진행하고, 응급처치 교육을 이수했으며, 강습 보험은 원하시는 분만 계약서에서 선택해 가입할 수 있습니다."
   )
 );
 assert.ok(JSON.stringify(high1).includes("하이원은 패찰비가 없습니다."));
@@ -60,7 +60,7 @@ assert.ok(JSON.stringify(high1).includes("하이원은 패찰비가 없습니다
 const welliRestore = resortLandingBySlug("welli-hilli");
 assert.ok(
   JSON.stringify(welliRestore).includes(
-    "2·3·4시간 단위입니다. 강사는 공인 자격과 응급처치 교육을 갖추었고, 강습보험이 적용됩니다."
+    "2·3·4시간 단위입니다. 강사는 공인 자격과 응급처치 교육을 갖추었고, 강습 보험은 원하시는 분만 계약서에서 선택해 가입할 수 있습니다."
   )
 );
 

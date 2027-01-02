@@ -76,6 +76,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/price" className="hover:text-ink">
+                  스키장별 강습비 안내
+                </Link>
+              </li>
             </ul>
           </div>
 

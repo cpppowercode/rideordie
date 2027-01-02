@@ -38,7 +38,7 @@ const resort = (name: string, extra: string) => () =>
 
 const ANSWERS: Record<PresetId, (s: SeasonSettings, today: string) => string> = {
   price: () => `${priceBlock()}\n(강습비 총액 기준. 비발디·지산·웰리힐리는 패찰비가 결제 때 함께 계산돼요.)`,
-  booking: () => `rideordie.kr/book 에서 날짜·스키장·시간·구성을 고르고 이름과 휴대폰 번호를 남긴 뒤 결제하면 예약이 접수돼요. 만날 장소와 시간은 카카오톡으로 보내 드려요. 예약·결제 상태는 카카오톡 채널에서 확인해 드려요: ${KAKAO_CONSULT_URL}`,
+  booking: () => `rideordie.kr/book 에서 날짜·스키장·시간·구성을 고르고 이름과 휴대폰 번호를 남길 수 있어요. 카톡이나 채널톡으로 상담한 뒤 일정을 확정해 접수해요. 만날 장소와 시간은 카카오톡으로 보내 드려요. 예약·결제 상태는 카카오톡 채널에서 확인해 드려요: ${KAKAO_CONSULT_URL}`,
   high1: resort("하이원", "패찰비는 없어요."),
   yongpyong: resort("용평", "용평은 1:1과 2:1 강습만 있어요(3:1은 없어요). 패찰비는 없어요."),
   vivaldi: resort("비발디", "패찰비는 인원×시간×12,500원이고 결제 때 함께 계산돼요."),
