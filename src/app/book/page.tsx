@@ -29,7 +29,7 @@ export default async function BookPage({
         <p className="eyebrow">라이드올다이</p>
         <h1 className="mt-2 text-[32px] font-bold tracking-tight md:text-[40px]">강습 예약</h1>
         <p className="mt-3 max-w-xl text-[16px] leading-7 text-muted">
-          강습 시간과 시작 시간을 고르고 연락처만 남기면 끝나요. 결제가 끝나면 예약이 접수되고, 담당 매니저가 확인한 뒤 연락드립니다.
+          강습 시간과 시작 시간을 고를 수 있습니다. 카톡이나 채널톡으로 상담한 뒤 일정을 확정해 접수합니다.
         </p>
         <div className="mt-10">
           <BookingForm initialResort={initialResort} seasonSettings={seasonSettings} />

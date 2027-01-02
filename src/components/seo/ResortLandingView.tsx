@@ -76,10 +76,10 @@ function FamilyGuideLinks({ landing }: { landing: ResortLanding }) {
   return (
     <section
       className="mt-12 rounded-[16px] bg-ice px-5 py-6"
-      aria-label={`${landing.shortName} 가족 가이드`}
+      aria-label={`${landing.shortName} 관련 블로그 글`}
       data-testid={`resort-guide-${landing.slug}`}
     >
-      <h2 className="break-keep text-[20px] font-bold tracking-tight">가족 가이드 읽기</h2>
+      <h2 className="break-keep text-[20px] font-bold tracking-tight">관련 블로그 글</h2>
       <ul className="mt-3 space-y-2 text-[16px]">
         {posts.map((post) => (
           <li key={post.url}>
@@ -253,6 +253,11 @@ export function ResortLandingView({ landing }: { landing: ResortLanding }) {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/price" className="font-semibold text-ink hover:text-brand">
+                스키장별 강습비 안내
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

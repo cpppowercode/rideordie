@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STEPS = [
   { title: "날짜와 시간", body: "원하는 스키장과 강습 시간(2·3·4시간)을 고릅니다. 정설·마감된 시간은 바로 보이지 않아요." },
-  { title: "연락처만", body: "이름과 휴대폰 번호, 인원을 남기고 결제하면 접수가 끝납니다." },
+  { title: "연락처만", body: "카톡이나 채널톡으로 상담한 뒤 일정을 확정해 접수합니다." },
   { title: "확인 안내", body: "담당 매니저가 일정을 확인하고, 당일 스키장에서 만납니다." },
 ];
 
@@ -238,7 +238,7 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center">
           <div>
             <h2 className="text-[24px] font-semibold md:text-[28px]">강습 예약</h2>
-            <p className="mt-2 text-[16px] text-muted">날짜를 고르고 결제하면 접수됩니다. 일정 확인 안내는 따로 드립니다.</p>
+            <p className="mt-2 text-[16px] text-muted">카톡이나 채널톡으로 상담한 뒤 일정을 확정해 접수합니다.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link href="/book" className="btn-primary">

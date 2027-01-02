@@ -1,6 +1,6 @@
 const BADGES = [
   "공인 강사 · 응급처치 교육 이수",
-  "강습보험 적용",
+  "강습 보험 선택 가입",
 ] as const;
 
 export function TrustBadges({ className = "", onImage = false }: { className?: string; onImage?: boolean }) {

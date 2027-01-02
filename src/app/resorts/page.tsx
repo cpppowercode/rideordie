@@ -34,6 +34,9 @@ export default function ResortsIndexPage() {
       <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
         <ResortCards />
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <Link href="/price" className="btn-ghost px-8 py-4 text-[17px]" data-testid="resorts-index-price">
+            스키장별 강습비 안내
+          </Link>
           <Link href="/book" className="btn-primary px-8 py-4 text-[17px]" data-testid="resorts-index-book">
             강습 예약하기
           </Link>
